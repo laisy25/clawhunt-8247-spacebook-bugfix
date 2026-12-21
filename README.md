@@ -27,10 +27,11 @@
 ## 2. 快速开始
 
 ```bash
-# 0) 依赖（F2 任务本身只需前四项；E2E 需 playwright + chromium）
+# 0) 依赖（任务本身只需前四项；E2E 需 playwright + chromium）
 python -m pip install -r task/workspace/requirements.txt
 python -m pip install -r verifier/requirements.txt
-python -m playwright install chromium
+python -m playwright install chromium      # E2E 前置：Chromium 版本随 playwright 包锁定（本机 1.62.0 → chromium-1234）
+# 若无浏览器或未装 Chromium：正式判分不要加 --no-e2e（E2E 会失败并 resolved=false）；--no-e2e 仅用于快速自检，不产出正式通过结论。
 
 # 1) 跑初始项目（可选：看 bug 现状）
 cd task/workspace && python -m pytest         # 6 passed（现有基础用例只覆盖主路径）
@@ -66,7 +67,7 @@ python -m pytest acceptance -v
 
 - **三次必跑**：参考解全过（`reference_pass.txt`）、初始状态失败（`initial_fail.txt`）、空提交失败（`empty_fail.txt`）。
 - **反规避 / 多解**：部分修复被拒（`partial_fail.txt`）；独立工程师在**不参考参考解与 verifier** 的前提下仅凭 `TASK.md` + 文档修复的实现拿到 53/53（`alt_pass.txt`），证明「不完整实现不能通过、不同正确实现都能通过」。独立复核另做两次对抗：只修后端 → 47/53（E2E 拦下）；参考解 + 写死演示月结 → 44/46（property/perf 拦下）——均 NOT RESOLVED。注意 `seed_api` 与演示数据同构，仅用于静态 API 用例；硬编码演示答案靠 property（随机 50 条）、performance（3000 条 + oracle 对照）、E2E（`seed_e2e`）与动态写入用例拦截，整体无法通过。
-- **独立复核**：`docs/VERIFIER_REVIEW.md`（含复核矩阵、对抗性规避尝试、发现与处置，`未处置：0`）。
+- **独立复核**：`docs/VERIFIER_REVIEW.md`（复核人身份/日期/独立性声明、实跑矩阵、对抗性规避尝试、逐维度签字、发现与处置，`未处置：0`）；`docs/EVIDENCE_HASHES.txt` 封存 `evidence/`、补丁与复核记录的 SHA-256（`python scripts/hash_evidence.py` 可重建核验）。
 - **视觉留档**：`evidence/ui/ui_report_2026-12.png`（参考解 E2E 月结页整页截图）、`evidence/ui-alt/`。
 - **交付物级验收**：`evidence/tests.txt`（`python -m pytest acceptance -v` 的原始输出）。
 

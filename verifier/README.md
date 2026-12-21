@@ -61,6 +61,8 @@ python verifier/run_verifier.py --workspace <提交目录> --no-e2e
 
 退出码：`0` = `resolved=true`；`1` = 未通过或提交不可判分。JSON 报告含 `resolved / score / executed / passed / failed / errors / skipped / categories / tests / reason / duration_s`。
 
+**变体判定口径（为什么 13/53、47/53、44/46 都算未通过）**：`resolved` 是二值判定——正式模式下 53 个必测用例**任意一个**失败/报错/跳过即 `resolved=false`（exit 1），`score` 只是按维度加权的部分分（0–100，供诊断/排序参考，不代表通过）。因此：部分修复 13/53、只修后端 47/53（6 条 E2E 失败）、写死演示月结 44/46（property/perf 失败）、初始状态 10/53、空提交不可判分，全部判为未通过；只有参考解与独立盲解（各 53/53）判为通过。复核实测数字见 `docs/VERIFIER_REVIEW.md`。
+
 ## 4. 判分规则（`rubric.py`）
 
 - **resolved（通过）**：正式模式下，11 个维度共 53 个必测用例**全部通过**（failed=0、errors=0、skipped=0、且 E2E 启用）。任何一项失败即未通过——不完整实现、只改一端、硬编码、规避测试都无法通过。

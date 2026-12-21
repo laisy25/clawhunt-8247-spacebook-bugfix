@@ -76,7 +76,8 @@ python run.py                                # http://127.0.0.1:8000
   python verifier/run_verifier.py --workspace <你的 workspace 提交目录> --json report.json
   ```
 
-  verifier 会把提交复制到临时目录、用独立的种子与数据库启动 `python run.py`，然后运行隐藏用例（功能 / 回归 / 独立 oracle 属性对照 / 性能预算 / 无头浏览器交互），并输出逐项结果与 `resolved`。**只有全部必测项通过才算通过**；只修一部分、只改前端或只改后端、硬编码演示数据、绕过/篡改校验的实现都不会通过。
+  verifier 会把提交复制到临时目录、用 verifier 自带的种子与独立数据库启动 `python run.py`，然后运行隐藏用例（功能 / 回归 / 独立 oracle 属性对照 / 性能预算 / 无头浏览器交互），并输出逐项结果与 `resolved`。**只有全部必测项通过才算通过**；只修一部分、只改前端或只改后端、硬编码演示数据、绕过/篡改校验的实现都不会通过。
+  评测方需预先安装依赖与 Chromium（命令见 `verifier/README.md` 与 `verifier/requirements.txt`）；缺少 Chromium 时 E2E 会失败并 `resolved=false`（不会静默跳过），`--no-e2e` 仅用于无浏览器环境的快速自检、不产出正式判分结论。
 - 评分维度（权重）：时区与自然日归属 12、排序筛选分页 10、时段冲突 12、拆段计费 12、月结与缓存 14、CSV 导出 8、入参校验 5、既有功能回归 5、独立 oracle 属性对照 8、性能预算 2、页面交互与跨时区展示（E2E）12。
 - 参考解位于交付包的 `reference_solution/`，不是解题所必需；建议先独立定位根因再对照。
 

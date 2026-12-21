@@ -1,0 +1,26 @@
+# 证据与关键补丁 SHA-256 清单（封存记录）
+
+- 生成时间（UTC）：2026-12-21T12:56:51Z
+- 生成命令：`python scripts/hash_evidence.py`
+- 用途：独立复核与客户验收时可核对 `evidence/` 原始输出、截图、补丁与复核记录未被改动；
+  对应 Git 提交见仓库历史（`git log --oneline`），提交后可用 `git show <commit>:<path>` 复核。
+
+| 文件 | 字节数 | SHA-256 |
+| --- | --- | --- |
+| `evidence/alt_pass.txt` | 7147 | `f44101788575a0fa6c5f37fffd5e28a1fba817993b39c02e3b9ba448130ec67a` |
+| `evidence/empty_fail.txt` | 215 | `cd87248cdd9dd746c5ca84e7a16f8b02f5510051a8632f4901c50e96fc1f895e` |
+| `evidence/initial_fail.txt` | 44624 | `25d5a9eb06303f410e1aef83d61af48274e30a636706debe30b2906066fd5e40` |
+| `evidence/partial_fail.txt` | 42451 | `a71340f981eab57fce193d551394f806bf3853fa51c2ce41ba975789337e26ed` |
+| `evidence/reference_pass.txt` | 7149 | `3dd67e385a06908a2e2ea6b2b9486d506c850cdd7fbe901132cfff1a0c7ca49c` |
+| `evidence/tests.txt` | 1817 | `0fcf930d89524b93701044171955eb3a507e6e854edfa478581ea44e72fadc24` |
+| `evidence/alt_pass.json` | 14156 | `529c3bd08ef7a495a07acabfbcddc73e9f7557d6b7ee3f5e8a92450fb00a8838` |
+| `evidence/empty_fail.json` | 444 | `552caae8939822d199136f4e67e1308c40ca914eb6e4fed522eb253605283f43` |
+| `evidence/initial_fail.json` | 20886 | `220c95a74210de8f26a75fb39da26134f6446372cc60a87f62d5f9e0e1b77bf8` |
+| `evidence/partial_fail.json` | 20460 | `fd5a1e685b7ca0a7705168f14910a6fefffff2ea9c552ce4d5dc94a9266b4b8e` |
+| `evidence/reference_pass.json` | 14141 | `73817b2869916f9a3135d5d8b73d3979f3741a83b04bc751476721dff6aa2e3f` |
+| `evidence/ui/ui_report_2026-12.png` | 129547 | `e1b8e1d1e99d54890ce6b08caf125f8e80483a15c02f28fca4aae279c5ff69d5` |
+| `evidence/ui-alt/ui_report_2026-12.png` | 129547 | `e1b8e1d1e99d54890ce6b08caf125f8e80483a15c02f28fca4aae279c5ff69d5` |
+| `task/reference_solution/solution.patch` | 30239 | `393a68155bcce47f7a844cd7dc7180eff728591ded49d3f9d77aa577aff3ea53` |
+| `task/reference_solution/variants/partial_solution.patch` | 5417 | `eafa2512b9db21026bcef8d00d7d0e6355d7742dfb8c0443861672acceef45ee` |
+| `task/reference_solution/variants/alt_solution.patch` | 69764 | `18df297a13ecb59d69fe66a75f4af38c7c18e9ba53d16895c1859976c828a070` |
+| `docs/VERIFIER_REVIEW.md` | 28524 | `688ba53c4fb65f9bd76d7b892452d0081d33de110be8573b67c483eed58474c7` |

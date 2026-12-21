@@ -72,6 +72,15 @@
 4. 第三方依赖各自遵循其许可证（见第 4 节）；客户运行/评测时按对应许可证使用即可，本交付物不对其作额外限制。
 5. 交付物中不包含客户或第三方的保密信息、真实数据或无权对外交付的内容，因此不附带任何第三方授权限制。
 
+**授权条款原文（节选，完整文本见根目录 `LICENSE`）**：
+
+> MIT License — Copyright (c) 2026 laisy25 (ClawHunt #8247 author)
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> 授权范围说明（与 MIT 条款并用，不限制 MIT 授予的权利）：本交付物（任务说明、初始 workspace、参考解、verifier、验收脚本、文档与虚构示例数据）由投标方原创，授权客户及其指定的评测方用于 AI 模型训练、评测、研究与产品开发，允许改写、加工、再分发与商业使用；使用时保留版权与许可声明即可。
+
+**合规扫描实现**：`acceptance/test_ac5_sources.py`（密钥/Token/私钥/邮箱/手机号/证件号模式扫描 + 客户名虚构名单校验 + 禁止数据库/凭据文件）；运行命令 `python -m pytest acceptance/test_ac5_sources.py -q`；实跑结果见 `evidence/tests.txt`（12 passed 中含该 2 项）。
+
 ## 6. 合规自查清单
 
 - [x] 无真实生产数据、无真实客户/员工信息、无真实订单与金额流水；
