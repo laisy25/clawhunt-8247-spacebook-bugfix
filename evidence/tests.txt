@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe
+hypothesis profile 'default'
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-8247
+plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, cov-7.1.0, rerunfailures-16.7, xdist-3.8.0
+collecting ... collected 12 items
+
+acceptance/test_ac1_complete_task.py::test_task_statement_and_all_five_parts_present PASSED [  8%]
+acceptance/test_ac1_complete_task.py::test_reference_solution_is_real_complete_and_keeps_visible_tests_green PASSED [ 16%]
+acceptance/test_ac2_reproducible.py::test_workspace_boots_independently_and_serves_contract PASSED [ 25%]
+acceptance/test_ac2_reproducible.py::test_clean_restart_is_deterministic_and_visible_tests_pass PASSED [ 33%]
+acceptance/test_ac3_verifier_quality.py::test_verifier_covers_functional_regression_correctness_performance_and_ui PASSED [ 41%]
+acceptance/test_ac3_verifier_quality.py::test_independent_review_record_and_run_evidence_consistent PASSED [ 50%]
+acceptance/test_ac4_anti_gaming.py::test_verifier_accepts_reference_solution PASSED [ 58%]
+acceptance/test_ac4_anti_gaming.py::test_verifier_rejects_initial_workspace PASSED [ 66%]
+acceptance/test_ac4_anti_gaming.py::test_verifier_rejects_empty_submission PASSED [ 75%]
+acceptance/test_ac4_anti_gaming.py::test_verifier_rejects_partial_fix_and_accepts_alternative_implementation PASSED [ 83%]
+acceptance/test_ac5_sources.py::test_sources_and_license_statement_is_complete PASSED [ 91%]
+acceptance/test_ac5_sources.py::test_no_secrets_pii_or_production_data_in_deliverable PASSED [100%]
+
+======================= 12 passed in 121.64s (0:02:01) ========================

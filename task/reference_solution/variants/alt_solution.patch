@@ -60,7 +60,7 @@ diff --git a/app/db.py b/app/db.py
      conn.execute("BEGIN IMMEDIATE")
      try:
          for space in spaces:
-@@ -76,14 +98,15 @@
+@@ -76,14 +98,17 @@
                  (int(space["id"]), str(space["name"]), int(space["hourly_rate_cents"])),
              )
          for booking in bookings:
@@ -76,12 +76,14 @@ diff --git a/app/db.py b/app/db.py
 -            cancelled_at = booking.get("cancelled_at")
 -            if cancelled_at:
 -                cancelled_at = format_utc(parse_instant(cancelled_at))
-+            created_text = _normalize_seed_instant(booking.get("created_at"), default=now_text)
++            created_text = booking.get("created_at") or now_text
++            if not isinstance(created_text, str):
++                created_text = str(created_text)
 +            cancelled_text = _normalize_seed_instant(booking.get("cancelled_at"))
              conn.execute(
                  "INSERT OR IGNORE INTO bookings "
                  "(id, space_id, customer_name, start_at, end_at, status, created_at, cancelled_at) "
-@@ -92,11 +115,11 @@
+@@ -92,11 +117,11 @@
                      int(booking["id"]),
                      int(booking["space_id"]),
                      str(booking["customer_name"]),
@@ -290,10 +292,9 @@ diff --git a/app/services.py b/app/services.py
  
 -import math
 -import threading
--from datetime import datetime, timezone
 +import csv
 +import io
-+from datetime import date, datetime, timezone
+ from datetime import datetime, timezone
  
  from app import repository as repo
  from app.config import (
@@ -355,14 +356,15 @@ diff --git a/app/services.py b/app/services.py
          "created_at": row["created_at"],
          "cancelled_at": row["cancelled_at"],
      }
-@@ -76,12 +78,24 @@
+@@ -76,12 +78,25 @@
  def _normalize_customer_name(value) -> str:
      if not isinstance(value, str):
          raise ApiError(422, "VALIDATION_ERROR", "customer_name 必须是字符串")
 -    return value.strip()
-+    name = value.strip()
-+    if "\n" in name or "\r" in name:
++    # 换行一律不允许（包括首尾），先判再去除首尾空白。
++    if "\n" in value or "\r" in value:
 +        raise ApiError(422, "VALIDATION_ERROR", "customer_name 不允许包含换行")
++    name = value.strip()
 +    if not name:
 +        raise ApiError(422, "VALIDATION_ERROR", "customer_name 不能为空")
 +    if len(name) > MAX_CUSTOMER_NAME_LENGTH:
@@ -381,7 +383,7 @@ diff --git a/app/services.py b/app/services.py
  
  
  def _parse_page(page: int, page_size: int) -> tuple[int, int]:
-@@ -92,15 +106,15 @@
+@@ -92,22 +107,30 @@
      return page, page_size
  
  
@@ -402,10 +404,12 @@ diff --git a/app/services.py b/app/services.py
      if status is not None and str(status).strip() != "":
          raw_status = str(status).strip()
          if raw_status not in _STATUSES:
-@@ -110,6 +124,16 @@
+             raise ApiError(422, "VALIDATION_ERROR", "status 只能是 confirmed 或 cancelled")
+-    else:
+-        raw_status = None
      return raw_date, raw_status
- 
- 
++
++
 +def _date_bounds(date_text: str | None) -> tuple[datetime, datetime] | None:
 +    if date_text is None:
 +        return None
@@ -414,12 +418,10 @@ diff --git a/app/services.py b/app/services.py
 +
 +def _conflict_message(conflict_id: int) -> str:
 +    return f"该时段与预约 #{conflict_id} 冲突，请更换时间或空间"
-+
-+
+ 
+ 
  # ---------------------------------------------------------------------------
- # 空间
- # ---------------------------------------------------------------------------
-@@ -137,21 +161,30 @@
+@@ -137,21 +160,30 @@
          conn.close()
  
  
@@ -459,7 +461,7 @@ diff --git a/app/services.py b/app/services.py
      return {"items": items, "page": page, "page_size": page_size, "total": total, "pages": pages}
  
  
-@@ -164,18 +197,21 @@
+@@ -164,18 +196,21 @@
      start_utc = _parse_instant_field(payload.start_at, "start_at")
      end_utc = _parse_instant_field(payload.end_at, "end_at")
      _validate_range(start_utc, end_utc)
@@ -484,7 +486,7 @@ diff --git a/app/services.py b/app/services.py
                  customer_name=name,
                  start_at=start_utc,
                  end_at=end_utc,
-@@ -184,36 +220,50 @@
+@@ -184,36 +219,50 @@
              image = repo.get_booking(conn, booking_id)
      finally:
          conn.close()
@@ -548,7 +550,7 @@ diff --git a/app/services.py b/app/services.py
              repo.update_booking(conn, booking_id, customer_name=name, start_at=start_utc, end_at=end_utc)
              image = repo.get_booking(conn, booking_id)
      finally:
-@@ -228,6 +278,7 @@
+@@ -228,6 +277,7 @@
              row = repo.get_booking(conn, booking_id)
              if row is None:
                  raise ApiError(404, "BOOKING_NOT_FOUND", f"预约 #{booking_id} 不存在")
@@ -556,7 +558,7 @@ diff --git a/app/services.py b/app/services.py
              if row["status"] != "cancelled":
                  repo.cancel_booking(conn, booking_id, datetime.now(timezone.utc).replace(microsecond=0))
              image = repo.get_booking(conn, booking_id)
-@@ -240,78 +291,92 @@
+@@ -240,78 +290,92 @@
  # 月结报表
  # ---------------------------------------------------------------------------
  
@@ -700,7 +702,7 @@ diff --git a/app/services.py b/app/services.py
  
  
  # ---------------------------------------------------------------------------
-@@ -332,33 +397,35 @@
+@@ -332,33 +396,35 @@
  
  
  def export_bookings_csv(*, date=None, status=None, space_id=None) -> str:
@@ -1037,7 +1039,7 @@ diff --git a/tests/test_regression.py b/tests/test_regression.py
 new file mode 100644
 --- /dev/null
 +++ b/tests/test_regression.py
-@@ -0,0 +1,497 @@
+@@ -0,0 +1,555 @@
 +"""针对反馈清单的回归验证（独立于演示数据）。
 +
 +覆盖：UTC+8 自然日归属与日期筛选、排序/分页、冲突（半开区间/嵌套/取消/排除自身）、
@@ -1411,6 +1413,63 @@ new file mode 100644
 +        assert report["by_day"] == [] and report["by_space"] == []
 +
 +
++def test_seven_day_booking_spanning_months(make_client):
++    with make_client() as client:
++        resp = _create(
++            client,
++            space_id=1,
++            name="跨月长单",
++            start=_local("2026-12-29 12:00"),
++            end=_local("2027-01-05 12:00"),
++        )
++        assert resp.status_code == 201, resp.text
++        body = resp.json()
++        assert body["duration_minutes"] == 10080
++        # 整笔 7 天 = 168 小时；12 月 60 小时 + 1 月 108 小时，逐段均为整分钟无舍入
++        assert body["amount_cents"] == 168 * 4850
++
++        dec = client.get("/api/reports/monthly", params={"month": "2026-12"}).json()
++        assert dec["booking_count"] == 1
++        assert [d["date"] for d in dec["by_day"]] == ["2026-12-29", "2026-12-30", "2026-12-31"]
++        assert [d["booking_count"] for d in dec["by_day"]] == [1, 1, 1]
++        assert [d["minutes"] for d in dec["by_day"]] == [720, 1440, 1440]
++        assert dec["total_minutes"] == 3600
++        assert dec["total_amount_cents"] == 291000
++
++        jan = client.get("/api/reports/monthly", params={"month": "2027-01"}).json()
++        assert jan["booking_count"] == 1
++        assert [d["date"] for d in jan["by_day"]] == ["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05"]
++        assert [d["minutes"] for d in jan["by_day"]] == [1440, 1440, 1440, 1440, 720]
++        assert jan["total_minutes"] == 6480
++        assert jan["total_amount_cents"] == 523800
++        # 两个月合计应等于整笔时长与金额
++        assert dec["total_minutes"] + jan["total_minutes"] == 10080
++        assert dec["total_amount_cents"] + jan["total_amount_cents"] == body["amount_cents"]
++
++
++def test_patch_ignores_cancelled_slots_and_self_same_interval(make_client):
++    with make_client() as client:
++        a = _create(client, space_id=1, name="A", start=_local("2027-08-10 10:00"), end=_local("2027-08-10 11:00")).json()
++        c = _create(client, space_id=1, name="C", start=_local("2027-08-10 12:00"), end=_local("2027-08-10 13:00")).json()
++        assert client.post(f"/api/bookings/{c['id']}/cancel").status_code == 200
++
++        # 已取消预约占用的时段不构成冲突：移动到 12:00–13:00 应成功
++        moved = client.patch(
++            f"/api/bookings/{a['id']}",
++            json={"start_at": _local("2027-08-10 12:00"), "end_at": _local("2027-08-10 13:00")},
++        )
++        assert moved.status_code == 200, moved.text
++        # 原样提交自身区间也不应报「与自己冲突」
++        same = client.patch(
++            f"/api/bookings/{a['id']}",
++            json={"start_at": _local("2027-08-10 12:00"), "end_at": _local("2027-08-10 13:00")},
++        )
++        assert same.status_code == 200, same.text
++        # 仅改名称，不做冲突判断
++        renamed = client.patch(f"/api/bookings/{a['id']}", json={"customer_name": "A2"})
++        assert renamed.status_code == 200 and renamed.json()["customer_name"] == "A2"
++
++
 +# ---------------------------------------------------------------------------
 +# CSV 导出
 +# ---------------------------------------------------------------------------
@@ -1490,6 +1549,7 @@ new file mode 100644
 +        assert _create(client, name="   ").status_code == 422
 +        assert _create(client, name="客" * 41).status_code == 422
 +        assert _create(client, name="换\n行").status_code == 422
++        assert _create(client, name="尾部换行\n").status_code == 422
 +        trimmed = _create(client, name="  合法名称  ", start=_local("2027-11-03 10:00"), end=_local("2027-11-03 11:00"))
 +        assert trimmed.status_code == 201
 +        assert trimmed.json()["customer_name"] == "合法名称"

@@ -92,7 +92,7 @@ def test_verifier_rejects_partial_fix_and_accepts_alternative_implementation():
         alt_ws = copy_workspace(Path(tmp) / "alt")
         assert apply_patch(ref_ws, REF_PATCH).returncode == 0
         assert apply_patch(alt_ws, alt_patch).returncode == 0
-        ref_files = {str(p.relative_to(ref_ws)): p.read_bytes() for p in ref_ws.rglob("*") if p.is_file() and "__pycache__" not in str(p)}
-        alt_files = {str(p.relative_to(alt_ws)): p.read_bytes() for p in alt_ws.rglob("*") if p.is_file() and "__pycache__" not in str(p)}
+        ref_files = {p.relative_to(ref_ws).as_posix(): p.read_bytes() for p in ref_ws.rglob("*") if p.is_file() and "__pycache__" not in str(p)}
+        alt_files = {p.relative_to(alt_ws).as_posix(): p.read_bytes() for p in alt_ws.rglob("*") if p.is_file() and "__pycache__" not in str(p)}
         differing = [rel for rel in set(ref_files) | set(alt_files) if ref_files.get(rel) != alt_files.get(rel)]
         assert len(differing) >= 4, f"替代实现与参考解差异过小（仅 {differing}），不足以证明行为判分而非实现绑定"

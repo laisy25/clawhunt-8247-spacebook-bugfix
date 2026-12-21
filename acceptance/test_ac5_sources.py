@@ -18,7 +18,10 @@ SECRET_PATTERNS = [
     (r"(?i)(?:api[_-]?key|secret|passwd|password)\s*[:=]\s*[\"'][^\"']{8,}[\"']", "hardcoded credential assignment"),
     (r"Bearer\s+[A-Za-z0-9._\-]{16,}", "hardcoded bearer token"),
 ]
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# 邮箱：本地部分必须以字母/数字开头（避免把补丁里的 `+@pytest.fixture` 这类装饰器误判为邮箱）
+EMAIL_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z]{2,24})+"
+)
 PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 ID_CARD_RE = re.compile(r"(?<!\d)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\d)")
 

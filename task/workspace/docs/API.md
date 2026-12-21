@@ -159,4 +159,4 @@ id,space_id,space_name,customer_name,start_local,end_local,duration_minutes,amou
 }
 ```
 
-> 自动化验收会用**不同的** `APP_DB_PATH` 与 `APP_SEED_FILE` 启动服务，种子数据中也可能出现新的空间/预约组合；实现不得依赖 `data/seed.json` 的具体内容。
+> 自动化验收会用 verifier 自带的 `APP_DB_PATH` 与 `APP_SEED_FILE`（可能包含运行时生成的、与演示数据不同的空间/预约/客户名/时间组合）启动服务；实现不得依赖 `data/seed.json` 的具体内容。

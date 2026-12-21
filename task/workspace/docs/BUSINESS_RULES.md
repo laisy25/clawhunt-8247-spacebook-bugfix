@@ -73,13 +73,15 @@
 
 ## 9. 页面约定（供自动化验收）
 
-1. 页面元素锚点（`data-testid`）保持现有结构：`date-filter`、`status-filter`、`search-btn`、`reset-btn`、`booking-row`（行上带 `data-booking-id`）、`cell-start`、`cell-end`、`cell-duration`、`cell-amount`、`cell-status`、`cancel-btn`、`pagination-info`、`prev-page`、`next-page`、`create-space`、`create-customer`、`create-start`、`create-end`、`create-submit`、`create-message`、`action-message`、`report-month`、`report-load`、`report-total-amount`、`report-total-minutes`、`report-total-count`、`report-day-row`、`report-space-row`。
+1. 页面元素锚点（`data-testid`）保持现有结构：`date-filter`、`status-filter`、`search-btn`、`reset-btn`、`booking-table`、`booking-row`（行上带 `data-booking-id`）、`cell-start`、`cell-end`、`cell-duration`、`cell-amount`、`cell-status`、`cancel-btn`、`pagination-info`、`prev-page`、`next-page`、`create-space`、`create-customer`、`create-start`、`create-end`、`create-submit`、`create-message`、`action-message`、`report-month`、`report-load`、`report-total-amount`、`report-total-minutes`、`report-total-count`、`report-day-row`、`report-space-row`。
 2. 展示文本约定：
+   - 页面标题含「预约与结算台」；
    - 时间列：`YYYY-MM-DD HH:MM`（运营时区）；
    - 金额：`¥` + 元，两位小数（可带千分位逗号）；
    - 状态：`已确认` / `已取消`；
-   - 分页信息：`第 {page} / {pages} 页 · 共 {total} 条`；
-   - `report-total-amount` 为 `¥` + 两位小数；`report-total-minutes` 为整数分钟；`report-total-count` 为整数。
+   - 分页信息：`第 {page} / {pages} 页 · 共 {total} 条`；`prev-page` 在第 1 页时 `disabled`，`next-page` 在末页时 `disabled`；
+   - `report-total-amount` 为 `¥` + 两位小数；`report-total-minutes` 为整数分钟；`report-total-count` 为整数；
+   - 新建成功提示在 `create-message` 展示且包含「预约成功」；取消成功提示在 `action-message` 展示且包含「已取消」。
 3. 日期筛选、翻页、新建预约、取消预约、查看月结都必须走真实接口并刷新页面数据：
    - 新建成功后刷新列表与月结；取消成功后刷新列表与月结；
    - 冲突（409）时，在 `create-message` 中展示**包含「冲突」二字**的错误文案（应展示服务端返回的业务提示），且不得新增预约；

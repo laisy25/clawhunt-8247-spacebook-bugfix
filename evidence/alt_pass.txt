@@ -1,18 +1,18 @@
-已应用补丁：alt_solution.patch → 临时提交副本 C:\Users\36315\AppData\Local\Temp\spacebook-verify-dulng_y8\submission
-被测提交：C:\Users\36315\AppData\Local\Temp\spacebook-verify-dulng_y8\submission
-运行命令：C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest tests -q --tb=short -rf -p no:cacheprovider -p no:asyncio -p no:randomly -W ignore::DeprecationWarning --junitxml C:\Users\36315\AppData\Local\Temp\spacebook-verify-dulng_y8\junit.xml
+已应用补丁：alt_solution.patch → 临时提交副本 C:\Users\36315\AppData\Local\Temp\spacebook-verify-rgyfh8ra\submission
+被测提交：C:\Users\36315\AppData\Local\Temp\spacebook-verify-rgyfh8ra\submission
+运行命令：C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest tests -q --tb=short -rf -p no:cacheprovider -p no:asyncio -p no:randomly -W ignore::DeprecationWarning --junitxml C:\Users\36315\AppData\Local\Temp\spacebook-verify-rgyfh8ra\junit.xml
 ------------------------------------------------------------------------------
 .....................................................                    [100%]
-53 passed in 35.83s
+53 passed in 33.54s
 ------------------------------------------------------------------------------
 
 逐用例结果：
-  [PASS] tests.test_acceptance_billing::test_all_seed_booking_amounts (2.41s)
+  [PASS] tests.test_acceptance_billing::test_all_seed_booking_amounts (1.39s)
   [PASS] tests.test_acceptance_billing::test_half_up_rounding_not_bankers_or_float (0.02s)
   [PASS] tests.test_acceptance_billing::test_segment_level_rounding_for_cross_midnight (0.01s)
   [PASS] tests.test_acceptance_billing::test_cross_month_booking_splits_amount_and_report_attribution (0.02s)
   [PASS] tests.test_acceptance_billing::test_same_day_long_booking_amount_and_report (0.01s)
-  [PASS] tests.test_acceptance_conflict::test_nested_booking_is_rejected (2.42s)
+  [PASS] tests.test_acceptance_conflict::test_nested_booking_is_rejected (2.33s)
   [PASS] tests.test_acceptance_conflict::test_containing_booking_is_rejected (0.01s)
   [PASS] tests.test_acceptance_conflict::test_adjacent_bookings_are_allowed (0.04s)
   [PASS] tests.test_acceptance_conflict::test_cancelled_booking_does_not_block_the_slot (0.03s)
@@ -20,46 +20,46 @@
   [PASS] tests.test_acceptance_conflict::test_patch_excludes_self_and_checks_new_overlap (0.04s)
   [PASS] tests.test_acceptance_conflict::test_patch_allows_adjacent_but_rejects_overlap (0.04s)
   [PASS] tests.test_acceptance_conflict::test_patch_cancelled_booking_is_rejected (0.03s)
-  [PASS] tests.test_acceptance_export::test_full_export_matches_oracle_and_is_not_truncated (2.40s)
+  [PASS] tests.test_acceptance_export::test_full_export_matches_oracle_and_is_not_truncated (1.40s)
   [PASS] tests.test_acceptance_export::test_export_date_filter_uses_overlap_semantics (0.01s)
-  [PASS] tests.test_acceptance_export::test_export_status_and_space_filters (0.02s)
+  [PASS] tests.test_acceptance_export::test_export_status_and_space_filters (0.01s)
   [PASS] tests.test_acceptance_export::test_csv_quoting_roundtrips_special_customer_names (0.01s)
-  [PASS] tests.test_acceptance_pagination::test_list_order_matches_start_time_then_id (2.47s)
+  [PASS] tests.test_acceptance_pagination::test_list_order_matches_start_time_then_id (2.41s)
   [PASS] tests.test_acceptance_pagination::test_pagination_pages_partition_the_sorted_list (0.03s)
   [PASS] tests.test_acceptance_pagination::test_date_filter_is_applied_before_pagination_and_total (0.02s)
   [PASS] tests.test_acceptance_pagination::test_status_and_space_filters_combine_with_date (0.02s)
   [PASS] tests.test_acceptance_pagination::test_page_size_bounds_and_page_metadata (0.01s)
-  [PASS] tests.test_acceptance_report::test_december_2026_report_exact_totals (2.40s)
+  [PASS] tests.test_acceptance_report::test_december_2026_report_exact_totals (2.33s)
   [PASS] tests.test_acceptance_report::test_january_2027_report_attributes_cross_year_segments (0.00s)
   [PASS] tests.test_acceptance_report::test_empty_and_cancelled_only_months (0.01s)
   [PASS] tests.test_acceptance_report::test_report_internal_consistency (0.00s)
-  [PASS] tests.test_acceptance_report::test_report_reflects_writes_immediately (0.05s)
-  [PASS] tests.test_acceptance_timezone::test_date_filter_matches_business_local_day_not_utc (1.48s)
-  [PASS] tests.test_acceptance_timezone::test_offset_inputs_are_normalized_to_same_instant (0.04s)
-  [PASS] tests.test_acceptance_timezone::test_cross_midnight_booking_belongs_to_both_local_days (0.02s)
+  [PASS] tests.test_acceptance_report::test_report_reflects_writes_immediately (0.04s)
+  [PASS] tests.test_acceptance_timezone::test_date_filter_matches_business_local_day_not_utc (2.41s)
+  [PASS] tests.test_acceptance_timezone::test_offset_inputs_are_normalized_to_same_instant (0.03s)
+  [PASS] tests.test_acceptance_timezone::test_cross_midnight_booking_belongs_to_both_local_days (0.03s)
   [PASS] tests.test_acceptance_timezone::test_early_morning_local_booking_is_not_attributed_to_previous_utc_day (0.02s)
-  [PASS] tests.test_acceptance_validation::test_naive_and_badly_formatted_datetimes_are_rejected (2.61s)
+  [PASS] tests.test_acceptance_validation::test_naive_and_badly_formatted_datetimes_are_rejected (2.31s)
   [PASS] tests.test_acceptance_validation::test_duration_bounds_are_enforced (0.03s)
   [PASS] tests.test_acceptance_validation::test_customer_name_validation_and_trim (0.03s)
   [PASS] tests.test_acceptance_validation::test_unknown_resources_return_404 (0.01s)
   [PASS] tests.test_acceptance_validation::test_invalid_query_parameters_return_422 (0.01s)
-  [PASS] tests.test_performance::test_report_export_list_within_budget_and_correct (2.70s)
-  [PASS] tests.test_property_oracle::test_all_booking_rows_match_oracle (1.49s)
-  [PASS] tests.test_property_oracle::test_list_filters_and_pagination_match_oracle (0.08s)
+  [PASS] tests.test_performance::test_report_export_list_within_budget_and_correct (2.51s)
+  [PASS] tests.test_property_oracle::test_all_booking_rows_match_oracle (2.47s)
+  [PASS] tests.test_property_oracle::test_list_filters_and_pagination_match_oracle (0.06s)
   [PASS] tests.test_property_oracle::test_report_matches_oracle_for_months (0.02s)
   [PASS] tests.test_property_oracle::test_export_matches_oracle (0.03s)
-  [PASS] tests.test_property_oracle::test_dynamic_writes_match_oracle_and_month_attribution (1.44s)
-  [PASS] tests.test_regression_basic::test_health_and_spaces (2.53s)
+  [PASS] tests.test_property_oracle::test_dynamic_writes_match_oracle_and_month_attribution (1.45s)
+  [PASS] tests.test_regression_basic::test_health_and_spaces (2.50s)
   [PASS] tests.test_regression_basic::test_create_get_patch_name_cancel_and_idempotent_cancel (0.04s)
-  [PASS] tests.test_regression_basic::test_status_filter_without_date (0.03s)
+  [PASS] tests.test_regression_basic::test_status_filter_without_date (0.05s)
   [PASS] tests.test_regression_basic::test_static_frontend_and_export_header (0.09s)
-  [PASS] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai] (3.59s)
+  [PASS] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai] (2.58s)
   [PASS] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles] (0.45s)
-  [PASS] tests.test_ui_e2e::test_ui_pagination_order_and_controls (0.52s)
+  [PASS] tests.test_ui_e2e::test_ui_pagination_order_and_controls (0.53s)
   [PASS] tests.test_ui_e2e::test_ui_monthly_report_matches_oracle (0.49s)
-  [PASS] tests.test_ui_e2e::test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report (1.54s)
-  [PASS] tests.test_ui_e2e::test_ui_conflict_message_and_no_booking_created (0.95s)
-  [PASS] tests.test_ui_e2e::test_ui_cancel_booking_refreshes_list_and_report (2.38s)
+  [PASS] tests.test_ui_e2e::test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report (1.50s)
+  [PASS] tests.test_ui_e2e::test_ui_conflict_message_and_no_booking_created (0.90s)
+  [PASS] tests.test_ui_e2e::test_ui_cancel_booking_refreshes_list_and_report (2.22s)
 
 ==============================================================================
 判分摘要（维度权重合计 100；resolved = 所有启用的必测项全部通过）

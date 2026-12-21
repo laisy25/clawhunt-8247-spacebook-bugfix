@@ -100,14 +100,14 @@ def test_reference_solution_is_real_complete_and_keeps_visible_tests_green():
     with tempfile.TemporaryDirectory(prefix="accept-ac1-") as tmp:
         sub = copy_workspace(Path(tmp) / "ws")
         before = {
-            str(p.relative_to(sub)): p.read_bytes()
+            p.relative_to(sub).as_posix(): p.read_bytes()
             for p in sub.rglob("*")
             if p.is_file() and "__pycache__" not in str(p)
         }
         applied = apply_patch(sub, REF_PATCH)
         assert applied.returncode == 0, f"参考解补丁无法应用：{applied.stderr[:500]}"
         after = {
-            str(p.relative_to(sub)): p.read_bytes()
+            p.relative_to(sub).as_posix(): p.read_bytes()
             for p in sub.rglob("*")
             if p.is_file() and "__pycache__" not in str(p)
         }

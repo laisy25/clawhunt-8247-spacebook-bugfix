@@ -67,7 +67,7 @@ python verifier/run_verifier.py --workspace task/workspace --patch task/referenc
 | --- | --- |
 | `solution.patch` | 初始 workspace → 参考解（7 个文件） |
 | `variants/partial_solution.patch` | 部分修复：只修前端展示/筛选/错误提示 + 列表排序，后端语义与导出/校验/缓存未修 → verifier 判为未通过（验证「不完整实现不能通过」） |
-| `variants/alt_solution.patch` | 替代正确实现：由未接触参考解/verifier 的独立工程师仅依据 `TASK.md` + 文档完成（不同写法：如不同的时间拆分/筛选/聚合写法、前端使用不同格式化策略等）→ verifier 判为全部通过（验证「不同正确实现都能通过」） |
+| `variants/alt_solution.patch` | 替代正确实现：由未接触参考解/verifier 的独立工程师仅依据 `TASK.md` + 文档盲解完成（最终代码；仅清理其调试脚本/临时目录，README 同步为初始版本；保留其自写的 `tests/test_regression.py`）——不同写法（`split_day_segments` 三元组拆段、正则校验、不缓存月结、前端输出 UTC `Z` 等），另改 `app/db.py`/`app/api.py` → verifier 判为 53/53 全部通过（验证「不同正确实现都能通过」） |
 
 ## 6. 复跑验证
 

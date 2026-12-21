@@ -21,7 +21,7 @@
 | 1 一道完整的题：任务说明、初始 workspace、参考解、verifier 齐全 | 题面 `TASK.md`（背景 + 现场 bug report + 验收/提交约束）、可运行初始项目、7 文件参考补丁、53 用例 verifier | `task/TASK.md`、`task/workspace/`、`task/reference_solution/`、`verifier/` |
 | 2 环境能独立启动并稳定复现 | 初始 workspace 与参考解均可 `python run.py` 独立启动；固定依赖、独立 DB/seed、两次全新启动输出一致；`acceptance/test_ac2_reproducible.py` 自动化验证 | `acceptance/test_ac2_reproducible.py`、`evidence/tests.txt` |
 | 3 verifier 由工程师独立设计并复核，覆盖功能与回归、正确性检查，含性能与视觉交互检查 | 黑盒 verifier + 独立 oracle + 功能/回归/属性/性能/Playwright E2E；独立复核工程师（未参与实现）实跑并留档 | `verifier/`、`verifier/README.md`、`docs/VERIFIER_REVIEW.md` |
-| 4 不完整实现与规避测试不能通过；不同正确实现都能通过 | 部分修复变体 → 失败；空提交/初始状态 → 失败；独立盲解实现（写法明显不同）→ 53/53 通过；隐藏 fixture 与演示数据不同、动态写入、运行时随机 fixture、oracle 对照 | `evidence/partial_fail.txt`、`initial_fail.txt`、`empty_fail.txt`、`alt_pass.txt`、`task/reference_solution/variants/` |
+| 4 不完整实现与规避测试不能通过；不同正确实现都能通过 | 部分修复 → 失败；空提交/初始状态 → 失败；只修后端 → 47/53 被 E2E 拦下；写死演示月结 → 44/46 被 property/perf 拦下；独立盲解实现（写法明显不同）→ 53/53 通过 | `evidence/partial_fail.txt`、`initial_fail.txt`、`empty_fail.txt`、`alt_pass.txt`、`task/reference_solution/variants/` |
 | 5 附来源与授权说明 | 原创声明、虚构数据声明、第三方依赖与许可证表、AI 训练/评测/改写授权、自动合规扫描 | `docs/SOURCES_AND_LICENSE.md`、`LICENSE`、`acceptance/test_ac5_sources.py` |
 
 ## 2. 快速开始
@@ -65,7 +65,7 @@ python -m pytest acceptance -v
 | 替代实现（独立盲解） | `--patch alt_solution.patch` | **53 passed**；resolved=true；score=100.0；E2E 启用 | `evidence/alt_pass.txt` |
 
 - **三次必跑**：参考解全过（`reference_pass.txt`）、初始状态失败（`initial_fail.txt`）、空提交失败（`empty_fail.txt`）。
-- **反规避 / 多解**：部分修复被拒（`partial_fail.txt`）；独立工程师在**不参考参考解与 verifier** 的前提下仅凭 `TASK.md` + 文档修复的实现拿到 53/53（`alt_pass.txt`），证明「不完整实现不能通过、不同正确实现都能通过」。
+- **反规避 / 多解**：部分修复被拒（`partial_fail.txt`）；独立工程师在**不参考参考解与 verifier** 的前提下仅凭 `TASK.md` + 文档修复的实现拿到 53/53（`alt_pass.txt`），证明「不完整实现不能通过、不同正确实现都能通过」。独立复核另做两次对抗：只修后端 → 47/53（E2E 拦下）；参考解 + 写死演示月结 → 44/46（property/perf 拦下）——均 NOT RESOLVED。注意 `seed_api` 与演示数据同构，仅用于静态 API 用例；硬编码演示答案靠 property（随机 50 条）、performance（3000 条 + oracle 对照）、E2E（`seed_e2e`）与动态写入用例拦截，整体无法通过。
 - **独立复核**：`docs/VERIFIER_REVIEW.md`（含复核矩阵、对抗性规避尝试、发现与处置，`未处置：0`）。
 - **视觉留档**：`evidence/ui/ui_report_2026-12.png`（参考解 E2E 月结页整页截图）、`evidence/ui-alt/`。
 - **交付物级验收**：`evidence/tests.txt`（`python -m pytest acceptance -v` 的原始输出）。

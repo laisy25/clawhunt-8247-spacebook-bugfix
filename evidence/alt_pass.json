@@ -152,28 +152,28 @@
       "module": "tests.test_acceptance_billing",
       "name": "test_all_seed_booking_amounts",
       "outcome": "passed",
-      "time_s": 2.409,
+      "time_s": 1.389,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_billing",
       "name": "test_half_up_rounding_not_bankers_or_float",
       "outcome": "passed",
-      "time_s": 0.02,
+      "time_s": 0.019,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_billing",
       "name": "test_segment_level_rounding_for_cross_midnight",
       "outcome": "passed",
-      "time_s": 0.01,
+      "time_s": 0.012,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_billing",
       "name": "test_cross_month_booking_splits_amount_and_report_attribution",
       "outcome": "passed",
-      "time_s": 0.016,
+      "time_s": 0.017,
       "detail": ""
     },
     {
@@ -187,28 +187,28 @@
       "module": "tests.test_acceptance_conflict",
       "name": "test_nested_booking_is_rejected",
       "outcome": "passed",
-      "time_s": 2.423,
+      "time_s": 2.335,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_conflict",
       "name": "test_containing_booking_is_rejected",
       "outcome": "passed",
-      "time_s": 0.014,
+      "time_s": 0.012,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_conflict",
       "name": "test_adjacent_bookings_are_allowed",
       "outcome": "passed",
-      "time_s": 0.037,
+      "time_s": 0.035,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_conflict",
       "name": "test_cancelled_booking_does_not_block_the_slot",
       "outcome": "passed",
-      "time_s": 0.033,
+      "time_s": 0.032,
       "detail": ""
     },
     {
@@ -222,56 +222,56 @@
       "module": "tests.test_acceptance_conflict",
       "name": "test_patch_excludes_self_and_checks_new_overlap",
       "outcome": "passed",
-      "time_s": 0.038,
+      "time_s": 0.041,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_conflict",
       "name": "test_patch_allows_adjacent_but_rejects_overlap",
       "outcome": "passed",
-      "time_s": 0.04,
+      "time_s": 0.036,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_conflict",
       "name": "test_patch_cancelled_booking_is_rejected",
       "outcome": "passed",
-      "time_s": 0.026,
+      "time_s": 0.03,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_export",
       "name": "test_full_export_matches_oracle_and_is_not_truncated",
       "outcome": "passed",
-      "time_s": 2.402,
+      "time_s": 1.403,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_export",
       "name": "test_export_date_filter_uses_overlap_semantics",
       "outcome": "passed",
-      "time_s": 0.01,
+      "time_s": 0.007,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_export",
       "name": "test_export_status_and_space_filters",
       "outcome": "passed",
-      "time_s": 0.017,
+      "time_s": 0.011,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_export",
       "name": "test_csv_quoting_roundtrips_special_customer_names",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.008,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_pagination",
       "name": "test_list_order_matches_start_time_then_id",
       "outcome": "passed",
-      "time_s": 2.472,
+      "time_s": 2.406,
       "detail": ""
     },
     {
@@ -292,21 +292,21 @@
       "module": "tests.test_acceptance_pagination",
       "name": "test_status_and_space_filters_combine_with_date",
       "outcome": "passed",
-      "time_s": 0.017,
+      "time_s": 0.019,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_pagination",
       "name": "test_page_size_bounds_and_page_metadata",
       "outcome": "passed",
-      "time_s": 0.009,
+      "time_s": 0.01,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_report",
       "name": "test_december_2026_report_exact_totals",
       "outcome": "passed",
-      "time_s": 2.402,
+      "time_s": 2.332,
       "detail": ""
     },
     {
@@ -320,7 +320,7 @@
       "module": "tests.test_acceptance_report",
       "name": "test_empty_and_cancelled_only_months",
       "outcome": "passed",
-      "time_s": 0.011,
+      "time_s": 0.012,
       "detail": ""
     },
     {
@@ -334,161 +334,161 @@
       "module": "tests.test_acceptance_report",
       "name": "test_report_reflects_writes_immediately",
       "outcome": "passed",
-      "time_s": 0.05,
+      "time_s": 0.045,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_timezone",
       "name": "test_date_filter_matches_business_local_day_not_utc",
       "outcome": "passed",
-      "time_s": 1.481,
+      "time_s": 2.41,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_timezone",
       "name": "test_offset_inputs_are_normalized_to_same_instant",
       "outcome": "passed",
-      "time_s": 0.035,
+      "time_s": 0.031,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_timezone",
       "name": "test_cross_midnight_booking_belongs_to_both_local_days",
       "outcome": "passed",
-      "time_s": 0.023,
+      "time_s": 0.027,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_timezone",
       "name": "test_early_morning_local_booking_is_not_attributed_to_previous_utc_day",
       "outcome": "passed",
-      "time_s": 0.018,
+      "time_s": 0.017,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_validation",
       "name": "test_naive_and_badly_formatted_datetimes_are_rejected",
       "outcome": "passed",
-      "time_s": 2.608,
+      "time_s": 2.309,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_validation",
       "name": "test_duration_bounds_are_enforced",
       "outcome": "passed",
-      "time_s": 0.027,
+      "time_s": 0.028,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_validation",
       "name": "test_customer_name_validation_and_trim",
       "outcome": "passed",
-      "time_s": 0.029,
+      "time_s": 0.025,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_validation",
       "name": "test_unknown_resources_return_404",
       "outcome": "passed",
-      "time_s": 0.013,
+      "time_s": 0.012,
       "detail": ""
     },
     {
       "module": "tests.test_acceptance_validation",
       "name": "test_invalid_query_parameters_return_422",
       "outcome": "passed",
-      "time_s": 0.011,
+      "time_s": 0.013,
       "detail": ""
     },
     {
       "module": "tests.test_performance",
       "name": "test_report_export_list_within_budget_and_correct",
       "outcome": "passed",
-      "time_s": 2.704,
+      "time_s": 2.506,
       "detail": ""
     },
     {
       "module": "tests.test_property_oracle",
       "name": "test_all_booking_rows_match_oracle",
       "outcome": "passed",
-      "time_s": 1.492,
+      "time_s": 2.468,
       "detail": ""
     },
     {
       "module": "tests.test_property_oracle",
       "name": "test_list_filters_and_pagination_match_oracle",
       "outcome": "passed",
-      "time_s": 0.076,
+      "time_s": 0.063,
       "detail": ""
     },
     {
       "module": "tests.test_property_oracle",
       "name": "test_report_matches_oracle_for_months",
       "outcome": "passed",
-      "time_s": 0.02,
+      "time_s": 0.019,
       "detail": ""
     },
     {
       "module": "tests.test_property_oracle",
       "name": "test_export_matches_oracle",
       "outcome": "passed",
-      "time_s": 0.03,
+      "time_s": 0.028,
       "detail": ""
     },
     {
       "module": "tests.test_property_oracle",
       "name": "test_dynamic_writes_match_oracle_and_month_attribution",
       "outcome": "passed",
-      "time_s": 1.44,
+      "time_s": 1.446,
       "detail": ""
     },
     {
       "module": "tests.test_regression_basic",
       "name": "test_health_and_spaces",
       "outcome": "passed",
-      "time_s": 2.526,
+      "time_s": 2.498,
       "detail": ""
     },
     {
       "module": "tests.test_regression_basic",
       "name": "test_create_get_patch_name_cancel_and_idempotent_cancel",
       "outcome": "passed",
-      "time_s": 0.036,
+      "time_s": 0.042,
       "detail": ""
     },
     {
       "module": "tests.test_regression_basic",
       "name": "test_status_filter_without_date",
       "outcome": "passed",
-      "time_s": 0.031,
+      "time_s": 0.046,
       "detail": ""
     },
     {
       "module": "tests.test_regression_basic",
       "name": "test_static_frontend_and_export_header",
       "outcome": "passed",
-      "time_s": 0.092,
+      "time_s": 0.093,
       "detail": ""
     },
     {
       "module": "tests.test_ui_e2e",
       "name": "test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai]",
       "outcome": "passed",
-      "time_s": 3.588,
+      "time_s": 2.578,
       "detail": ""
     },
     {
       "module": "tests.test_ui_e2e",
       "name": "test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles]",
       "outcome": "passed",
-      "time_s": 0.45,
+      "time_s": 0.453,
       "detail": ""
     },
     {
       "module": "tests.test_ui_e2e",
       "name": "test_ui_pagination_order_and_controls",
       "outcome": "passed",
-      "time_s": 0.517,
+      "time_s": 0.533,
       "detail": ""
     },
     {
@@ -502,25 +502,25 @@
       "module": "tests.test_ui_e2e",
       "name": "test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report",
       "outcome": "passed",
-      "time_s": 1.544,
+      "time_s": 1.495,
       "detail": ""
     },
     {
       "module": "tests.test_ui_e2e",
       "name": "test_ui_conflict_message_and_no_booking_created",
       "outcome": "passed",
-      "time_s": 0.953,
+      "time_s": 0.901,
       "detail": ""
     },
     {
       "module": "tests.test_ui_e2e",
       "name": "test_ui_cancel_booking_refreshes_list_and_report",
       "outcome": "passed",
-      "time_s": 2.385,
+      "time_s": 2.222,
       "detail": ""
     }
   ],
   "pytest_exit_code": 0,
   "timed_out": false,
-  "duration_s": 37.18
+  "duration_s": 34.84
 }

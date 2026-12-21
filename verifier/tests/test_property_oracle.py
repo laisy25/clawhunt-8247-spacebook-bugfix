@@ -1,6 +1,6 @@
 """正确性属性：用独立 Oracle（oracle.py）对随机化 fixture 的列表 / 月结 / 导出 / 金额逐项对照。
 
-fixture 由 verifier/data/generators.py 在运行时生成（与 workspace 的 data/seed.json 完全不同），
+fixture 由 verifier/data/generators.py 在运行时生成（与 workspace 的演示种子文件完全不同），
 覆盖跨月、跨零点、月首凌晨、半分钟进位、取消预约、同开始时间并列、含逗号/引号客户名等。
 """
 from __future__ import annotations

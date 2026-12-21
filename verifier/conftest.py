@@ -2,8 +2,8 @@
 
 约定：
 - 被测提交目录由环境变量 VERIFIER_SUBMISSION_DIR 指定（由 run_verifier.py 或手动运行时设置）。
-- 每个测试模块使用独立的临时 SQLite 与独立的种子文件；种子来自 verifier/data/（与 workspace 的
-  data/seed.json 相互独立），因此把演示数据写死的实现无法通过。
+- 每个测试模块使用独立的临时 SQLite 与 verifier 自带的种子文件（verifier/data/ 或运行时生成），
+  不读取 workspace 的演示种子文件；把演示数据写死的实现会被属性/性能/E2E 与动态写入用例拦下。
 """
 from __future__ import annotations
 

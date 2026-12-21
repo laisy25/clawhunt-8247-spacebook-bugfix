@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | 演示空间（4 个）与费率 | 原创虚构（静音工位 A-01/A-02、会议室·青竹/远山） | `task/workspace/scripts/gen_seed.py` → `data/seed.json` |
 | 演示预约（24 条）与客户名 | 原创虚构（"陈一诺（示例）"、"青禾科技, 行政部"、"青禾\"工作室\"" 等，全部为虚构名单） | 同上；`gen_seed.py` 内 `BOOKINGS` 常量 |
-| verifier 静态 fixture（API 24 条 / E2E 18 条） | 原创虚构，与演示数据独立（verifier 自有副本，防硬编码） | `verifier/data/gen_fixtures.py` → `seed_api.json`、`seed_e2e.json` |
+| verifier 静态 fixture（API 24 条 / E2E 18 条） | 原创虚构；`seed_e2e` 与演示数据不同；`seed_api` 与演示数据同构但由 verifier 自有副本提供（不读取 workspace 文件；硬编码演示答案会被属性/性能/E2E 拦下） | `verifier/data/gen_fixtures.py` → `seed_api.json`、`seed_e2e.json` |
 | 属性测试与性能测试数据（50 / 3000 条） | 运行时由固定随机种子生成（`random.Random(8247)`），不落盘 | `verifier/data/generators.py` |
 | 运营时区与费率口径 | 产品口径设定：UTC+08:00（Asia/Shanghai，无夏令时）、按分钟计费、half-up 到分 | `task/workspace/docs/BUSINESS_RULES.md` |
 | 环境变量与运行契约 | 原创接口约定 | `task/workspace/docs/API.md`、`README.md` |

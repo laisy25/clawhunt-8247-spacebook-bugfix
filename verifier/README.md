@@ -11,11 +11,13 @@
   用来对随机化 fixture 做逐项对照；不与被测实现共享任何代码。
 - **黑盒启动**：每个测试模块用独立端口、独立 `APP_DB_PATH`、独立 `APP_SEED_FILE` 启动被测服务；模块内用例共享服务、模块间完全隔离。
 - **反规避**：
-  1. 隐藏 fixture 与演示数据**不同**：`seed_api.json`（24 条）、`seed_e2e.json`（18 条，id 与时间顺序故意错位）为 verifier 自有副本；
+  1. **verifier 自有 fixture**：`seed_api.json`（24 条，与演示数据同构、独立存放；静态 API 用例基于它，不读取 workspace 文件）与 `seed_e2e.json`（18 条，id 与时间顺序故意错位，与演示数据**完全不同**；E2E 用）；
   2. `property_seed`（50 条）与 `perf_seed`（3000 条）在**运行时**由固定随机种子生成，不落盘；覆盖跨月、跨零点、月首凌晨、半分钟进位、取消、并列开始时间、含逗号/引号客户名；
-  3. 多个用例**动态新建**并断言（时区换算、跨零点、冲突、缓存失效、E2E 新建/取消），把 `data/seed.json` 的答案写死无法通过；
+  3. 多个用例**动态新建/修改/取消**并断言（时区换算、跨零点、冲突、缓存失效、E2E 新建/取消）；
   4. 性能用例同时校验结果与 oracle 一致，防止「返回空/缓存假数据」的伪优化；
   5. 不依赖 workspace 的 `tests/`（解题者改/删现有测试不影响判分）；既有功能回归由 verifier 自己重测。
+
+> **关于「写死演示答案」**：`seed_api` 与演示数据同构，因此静态 API 用例可能被演示答案硬编码满足；但 property（随机 50 条）、performance（3000 条 + oracle 对照）、E2E（`seed_e2e` 报表/交互）与动态写入用例都会拦下。独立复核实测「参考解 + 写死演示月结」= 44/46、`resolved=false`（仅 property/performance 失败，E2E 逻辑上也会失败）；「只修后端」= 47/53、`resolved=false`（6 条 E2E 失败）。
 - **多解兼容**：参考解与独立盲解实现（`task/reference_solution/variants/alt_solution.patch`）在写法明显不同的情况下都拿到 53/53；见 `docs/VERIFIER_REVIEW.md`。
 
 ## 2. 安装
@@ -100,7 +102,7 @@ python verifier/run_verifier.py --workspace <提交目录> --no-e2e
 | --- | --- |
 | `data/gen_fixtures.py` | 生成 `seed_api.json`（24 条：时区/跨天/跨月/并列/取消/特殊客户名）与 `seed_e2e.json`（18 条，id 与时间顺序错位） |
 | `data/generators.py` | 运行时生成 `property_seed`（50 条，固定种子 8247）与 `perf_seed`（3000 条）；含边界预约 |
-| `data/seed_api.json` / `seed_e2e.json` | 已提交的静态 fixture；与 workspace 的 `data/seed.json` 相互独立 |
+| `data/seed_api.json` / `seed_e2e.json` | 已提交的静态 fixture；`seed_api` 与演示数据同构但由 verifier 自有副本提供（不读 workspace 文件），`seed_e2e` 与演示数据不同 |
 | `oracle.py` | 独立参考模型（不 import 被测实现） |
 | `conftest.py` | 子进程启动被测服务、独立 DB/seed、Playwright 浏览器夹具 |
 | `helpers.py` | 金额解析、截图、通用断言辅助 |
