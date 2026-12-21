@@ -1,0 +1,20 @@
+# verifier 依赖（在被测 workspace 的运行依赖之外，另需 pytest / httpx / playwright）
+fastapi>=0.110,<1.0
+uvicorn>=0.29,<1.0
+pydantic>=2.5,<3
+pytest>=8,<10
+httpx>=0.27,<1
+playwright>=1.45,<2
+
+# 本机实测版本：fastapi 0.141.1 / uvicorn 0.34.0 / pydantic 2.13.5 / pytest 9.2.0 / httpx 0.28.1 / playwright 1.62.0
+#
+# E2E（页面交互与跨时区展示，权重 12）需要 Playwright 的 Chromium：
+#   python -m pip install -r verifier/requirements.txt
+#   python -m playwright install chromium          # 首次下载浏览器（约 150 MB；版本随 playwright 包锁定）
+# 本机实测：playwright 1.62.0 自带 Chromium（ms-playwright/chromium-1234），无头模式运行，无需显示器。
+#
+# 关于 --no-e2e：
+#   - 它是「无浏览器环境的快速自检 / 调试」开关，会跳过 E2E 维度（权重 12 不计入并重新归一化），
+#     报告中 e2e_enabled=false，不能作为正式判分结论（正式判分必须包含 E2E）。
+#   - 正式判分（不带 --no-e2e）若缺少 Chromium，E2E 用例会失败/报错，resolved=false（不会静默跳过或算通过）。
+#   - 评测环境请预先安装 Chromium；若确无浏览器环境，请把「仅 --no-e2e 自检结果」标为未正式评分，而非通过。

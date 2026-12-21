@@ -1,0 +1,526 @@
+{
+  "task": "8247",
+  "workspace": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\deliveries\\clawhunt-8247\\task\\workspace",
+  "patch": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\deliveries\\clawhunt-8247\\task\\reference_solution\\variants\\alt_solution.patch",
+  "e2e_enabled": true,
+  "resolved": true,
+  "score": 100.0,
+  "reason": null,
+  "max_score": 100.0,
+  "executed": 53,
+  "passed": 53,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "categories": [
+    {
+      "key": "timezone",
+      "title": "时区与自然日归属",
+      "weight": 12,
+      "module": "test_acceptance_timezone",
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 4,
+      "score": 12.0
+    },
+    {
+      "key": "pagination",
+      "title": "排序、筛选与分页",
+      "weight": 10,
+      "module": "test_acceptance_pagination",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 5,
+      "score": 10.0
+    },
+    {
+      "key": "conflict",
+      "title": "时段冲突与修改/取消",
+      "weight": 12,
+      "module": "test_acceptance_conflict",
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 8,
+      "score": 12.0
+    },
+    {
+      "key": "billing",
+      "title": "拆段计费与 half-up 舍入",
+      "weight": 12,
+      "module": "test_acceptance_billing",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 5,
+      "score": 12.0
+    },
+    {
+      "key": "report",
+      "title": "月结汇总与缓存一致性",
+      "weight": 14,
+      "module": "test_acceptance_report",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 5,
+      "score": 14.0
+    },
+    {
+      "key": "export",
+      "title": "CSV 导出",
+      "weight": 8,
+      "module": "test_acceptance_export",
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 4,
+      "score": 8.0
+    },
+    {
+      "key": "validation",
+      "title": "入参校验与错误码",
+      "weight": 5,
+      "module": "test_acceptance_validation",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 5,
+      "score": 5.0
+    },
+    {
+      "key": "regression",
+      "title": "既有功能回归",
+      "weight": 5,
+      "module": "test_regression_basic",
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 4,
+      "score": 5.0
+    },
+    {
+      "key": "property",
+      "title": "独立 Oracle 属性对照",
+      "weight": 8,
+      "module": "test_property_oracle",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 5,
+      "score": 8.0
+    },
+    {
+      "key": "performance",
+      "title": "性能预算（3000 条）",
+      "weight": 2,
+      "module": "test_performance",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 1,
+      "score": 2.0
+    },
+    {
+      "key": "ui",
+      "title": "页面交互与跨时区展示（E2E）",
+      "weight": 12,
+      "module": "test_ui_e2e",
+      "passed": 7,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 7,
+      "score": 12.0
+    }
+  ],
+  "unknown_tests": [],
+  "tests": [
+    {
+      "module": "tests.test_acceptance_billing",
+      "name": "test_all_seed_booking_amounts",
+      "outcome": "passed",
+      "time_s": 2.409,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_billing",
+      "name": "test_half_up_rounding_not_bankers_or_float",
+      "outcome": "passed",
+      "time_s": 0.02,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_billing",
+      "name": "test_segment_level_rounding_for_cross_midnight",
+      "outcome": "passed",
+      "time_s": 0.01,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_billing",
+      "name": "test_cross_month_booking_splits_amount_and_report_attribution",
+      "outcome": "passed",
+      "time_s": 0.016,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_billing",
+      "name": "test_same_day_long_booking_amount_and_report",
+      "outcome": "passed",
+      "time_s": 0.014,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_nested_booking_is_rejected",
+      "outcome": "passed",
+      "time_s": 2.423,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_containing_booking_is_rejected",
+      "outcome": "passed",
+      "time_s": 0.014,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_adjacent_bookings_are_allowed",
+      "outcome": "passed",
+      "time_s": 0.037,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_cancelled_booking_does_not_block_the_slot",
+      "outcome": "passed",
+      "time_s": 0.033,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_other_space_does_not_conflict",
+      "outcome": "passed",
+      "time_s": 0.019,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_patch_excludes_self_and_checks_new_overlap",
+      "outcome": "passed",
+      "time_s": 0.038,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_patch_allows_adjacent_but_rejects_overlap",
+      "outcome": "passed",
+      "time_s": 0.04,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_conflict",
+      "name": "test_patch_cancelled_booking_is_rejected",
+      "outcome": "passed",
+      "time_s": 0.026,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_export",
+      "name": "test_full_export_matches_oracle_and_is_not_truncated",
+      "outcome": "passed",
+      "time_s": 2.402,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_export",
+      "name": "test_export_date_filter_uses_overlap_semantics",
+      "outcome": "passed",
+      "time_s": 0.01,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_export",
+      "name": "test_export_status_and_space_filters",
+      "outcome": "passed",
+      "time_s": 0.017,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_export",
+      "name": "test_csv_quoting_roundtrips_special_customer_names",
+      "outcome": "passed",
+      "time_s": 0.005,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_pagination",
+      "name": "test_list_order_matches_start_time_then_id",
+      "outcome": "passed",
+      "time_s": 2.472,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_pagination",
+      "name": "test_pagination_pages_partition_the_sorted_list",
+      "outcome": "passed",
+      "time_s": 0.025,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_pagination",
+      "name": "test_date_filter_is_applied_before_pagination_and_total",
+      "outcome": "passed",
+      "time_s": 0.017,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_pagination",
+      "name": "test_status_and_space_filters_combine_with_date",
+      "outcome": "passed",
+      "time_s": 0.017,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_pagination",
+      "name": "test_page_size_bounds_and_page_metadata",
+      "outcome": "passed",
+      "time_s": 0.009,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_report",
+      "name": "test_december_2026_report_exact_totals",
+      "outcome": "passed",
+      "time_s": 2.402,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_report",
+      "name": "test_january_2027_report_attributes_cross_year_segments",
+      "outcome": "passed",
+      "time_s": 0.004,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_report",
+      "name": "test_empty_and_cancelled_only_months",
+      "outcome": "passed",
+      "time_s": 0.011,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_report",
+      "name": "test_report_internal_consistency",
+      "outcome": "passed",
+      "time_s": 0.004,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_report",
+      "name": "test_report_reflects_writes_immediately",
+      "outcome": "passed",
+      "time_s": 0.05,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_timezone",
+      "name": "test_date_filter_matches_business_local_day_not_utc",
+      "outcome": "passed",
+      "time_s": 1.481,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_timezone",
+      "name": "test_offset_inputs_are_normalized_to_same_instant",
+      "outcome": "passed",
+      "time_s": 0.035,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_timezone",
+      "name": "test_cross_midnight_booking_belongs_to_both_local_days",
+      "outcome": "passed",
+      "time_s": 0.023,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_timezone",
+      "name": "test_early_morning_local_booking_is_not_attributed_to_previous_utc_day",
+      "outcome": "passed",
+      "time_s": 0.018,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_validation",
+      "name": "test_naive_and_badly_formatted_datetimes_are_rejected",
+      "outcome": "passed",
+      "time_s": 2.608,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_validation",
+      "name": "test_duration_bounds_are_enforced",
+      "outcome": "passed",
+      "time_s": 0.027,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_validation",
+      "name": "test_customer_name_validation_and_trim",
+      "outcome": "passed",
+      "time_s": 0.029,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_validation",
+      "name": "test_unknown_resources_return_404",
+      "outcome": "passed",
+      "time_s": 0.013,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_acceptance_validation",
+      "name": "test_invalid_query_parameters_return_422",
+      "outcome": "passed",
+      "time_s": 0.011,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_performance",
+      "name": "test_report_export_list_within_budget_and_correct",
+      "outcome": "passed",
+      "time_s": 2.704,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_property_oracle",
+      "name": "test_all_booking_rows_match_oracle",
+      "outcome": "passed",
+      "time_s": 1.492,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_property_oracle",
+      "name": "test_list_filters_and_pagination_match_oracle",
+      "outcome": "passed",
+      "time_s": 0.076,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_property_oracle",
+      "name": "test_report_matches_oracle_for_months",
+      "outcome": "passed",
+      "time_s": 0.02,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_property_oracle",
+      "name": "test_export_matches_oracle",
+      "outcome": "passed",
+      "time_s": 0.03,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_property_oracle",
+      "name": "test_dynamic_writes_match_oracle_and_month_attribution",
+      "outcome": "passed",
+      "time_s": 1.44,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_regression_basic",
+      "name": "test_health_and_spaces",
+      "outcome": "passed",
+      "time_s": 2.526,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_regression_basic",
+      "name": "test_create_get_patch_name_cancel_and_idempotent_cancel",
+      "outcome": "passed",
+      "time_s": 0.036,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_regression_basic",
+      "name": "test_status_filter_without_date",
+      "outcome": "passed",
+      "time_s": 0.031,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_regression_basic",
+      "name": "test_static_frontend_and_export_header",
+      "outcome": "passed",
+      "time_s": 0.092,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai]",
+      "outcome": "passed",
+      "time_s": 3.588,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles]",
+      "outcome": "passed",
+      "time_s": 0.45,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_pagination_order_and_controls",
+      "outcome": "passed",
+      "time_s": 0.517,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_monthly_report_matches_oracle",
+      "outcome": "passed",
+      "time_s": 0.489,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report",
+      "outcome": "passed",
+      "time_s": 1.544,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_conflict_message_and_no_booking_created",
+      "outcome": "passed",
+      "time_s": 0.953,
+      "detail": ""
+    },
+    {
+      "module": "tests.test_ui_e2e",
+      "name": "test_ui_cancel_booking_refreshes_list_and_report",
+      "outcome": "passed",
+      "time_s": 2.385,
+      "detail": ""
+    }
+  ],
+  "pytest_exit_code": 0,
+  "timed_out": false,
+  "duration_s": 37.18
+}

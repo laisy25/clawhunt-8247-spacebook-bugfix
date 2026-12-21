@@ -1,0 +1,84 @@
+已应用补丁：solution.patch → 临时提交副本 C:\Users\36315\AppData\Local\Temp\spacebook-verify-rktczdtq\submission
+被测提交：C:\Users\36315\AppData\Local\Temp\spacebook-verify-rktczdtq\submission
+运行命令：C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest tests -q --tb=short -rf -p no:cacheprovider -p no:asyncio -p no:randomly -W ignore::DeprecationWarning --junitxml C:\Users\36315\AppData\Local\Temp\spacebook-verify-rktczdtq\junit.xml
+------------------------------------------------------------------------------
+.....................................................                    [100%]
+53 passed in 35.09s
+------------------------------------------------------------------------------
+
+逐用例结果：
+  [PASS] tests.test_acceptance_billing::test_all_seed_booking_amounts (2.46s)
+  [PASS] tests.test_acceptance_billing::test_half_up_rounding_not_bankers_or_float (0.03s)
+  [PASS] tests.test_acceptance_billing::test_segment_level_rounding_for_cross_midnight (0.01s)
+  [PASS] tests.test_acceptance_billing::test_cross_month_booking_splits_amount_and_report_attribution (0.02s)
+  [PASS] tests.test_acceptance_billing::test_same_day_long_booking_amount_and_report (0.01s)
+  [PASS] tests.test_acceptance_conflict::test_nested_booking_is_rejected (2.43s)
+  [PASS] tests.test_acceptance_conflict::test_containing_booking_is_rejected (0.02s)
+  [PASS] tests.test_acceptance_conflict::test_adjacent_bookings_are_allowed (0.04s)
+  [PASS] tests.test_acceptance_conflict::test_cancelled_booking_does_not_block_the_slot (0.04s)
+  [PASS] tests.test_acceptance_conflict::test_other_space_does_not_conflict (0.03s)
+  [PASS] tests.test_acceptance_conflict::test_patch_excludes_self_and_checks_new_overlap (0.04s)
+  [PASS] tests.test_acceptance_conflict::test_patch_allows_adjacent_but_rejects_overlap (0.04s)
+  [PASS] tests.test_acceptance_conflict::test_patch_cancelled_booking_is_rejected (0.03s)
+  [PASS] tests.test_acceptance_export::test_full_export_matches_oracle_and_is_not_truncated (2.37s)
+  [PASS] tests.test_acceptance_export::test_export_date_filter_uses_overlap_semantics (0.01s)
+  [PASS] tests.test_acceptance_export::test_export_status_and_space_filters (0.01s)
+  [PASS] tests.test_acceptance_export::test_csv_quoting_roundtrips_special_customer_names (0.00s)
+  [PASS] tests.test_acceptance_pagination::test_list_order_matches_start_time_then_id (2.31s)
+  [PASS] tests.test_acceptance_pagination::test_pagination_pages_partition_the_sorted_list (0.02s)
+  [PASS] tests.test_acceptance_pagination::test_date_filter_is_applied_before_pagination_and_total (0.01s)
+  [PASS] tests.test_acceptance_pagination::test_status_and_space_filters_combine_with_date (0.01s)
+  [PASS] tests.test_acceptance_pagination::test_page_size_bounds_and_page_metadata (0.01s)
+  [PASS] tests.test_acceptance_report::test_december_2026_report_exact_totals (2.33s)
+  [PASS] tests.test_acceptance_report::test_january_2027_report_attributes_cross_year_segments (0.01s)
+  [PASS] tests.test_acceptance_report::test_empty_and_cancelled_only_months (0.01s)
+  [PASS] tests.test_acceptance_report::test_report_internal_consistency (0.00s)
+  [PASS] tests.test_acceptance_report::test_report_reflects_writes_immediately (0.05s)
+  [PASS] tests.test_acceptance_timezone::test_date_filter_matches_business_local_day_not_utc (2.48s)
+  [PASS] tests.test_acceptance_timezone::test_offset_inputs_are_normalized_to_same_instant (0.04s)
+  [PASS] tests.test_acceptance_timezone::test_cross_midnight_booking_belongs_to_both_local_days (0.03s)
+  [PASS] tests.test_acceptance_timezone::test_early_morning_local_booking_is_not_attributed_to_previous_utc_day (0.02s)
+  [PASS] tests.test_acceptance_validation::test_naive_and_badly_formatted_datetimes_are_rejected (2.53s)
+  [PASS] tests.test_acceptance_validation::test_duration_bounds_are_enforced (0.03s)
+  [PASS] tests.test_acceptance_validation::test_customer_name_validation_and_trim (0.03s)
+  [PASS] tests.test_acceptance_validation::test_unknown_resources_return_404 (0.01s)
+  [PASS] tests.test_acceptance_validation::test_invalid_query_parameters_return_422 (0.01s)
+  [PASS] tests.test_performance::test_report_export_list_within_budget_and_correct (1.87s)
+  [PASS] tests.test_property_oracle::test_all_booking_rows_match_oracle (1.76s)
+  [PASS] tests.test_property_oracle::test_list_filters_and_pagination_match_oracle (0.07s)
+  [PASS] tests.test_property_oracle::test_report_matches_oracle_for_months (0.02s)
+  [PASS] tests.test_property_oracle::test_export_matches_oracle (0.03s)
+  [PASS] tests.test_property_oracle::test_dynamic_writes_match_oracle_and_month_attribution (1.73s)
+  [PASS] tests.test_regression_basic::test_health_and_spaces (1.68s)
+  [PASS] tests.test_regression_basic::test_create_get_patch_name_cancel_and_idempotent_cancel (0.04s)
+  [PASS] tests.test_regression_basic::test_status_filter_without_date (0.04s)
+  [PASS] tests.test_regression_basic::test_static_frontend_and_export_header (0.09s)
+  [PASS] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai] (2.46s)
+  [PASS] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles] (0.46s)
+  [PASS] tests.test_ui_e2e::test_ui_pagination_order_and_controls (0.55s)
+  [PASS] tests.test_ui_e2e::test_ui_monthly_report_matches_oracle (0.50s)
+  [PASS] tests.test_ui_e2e::test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report (1.83s)
+  [PASS] tests.test_ui_e2e::test_ui_conflict_message_and_no_booking_created (1.10s)
+  [PASS] tests.test_ui_e2e::test_ui_cancel_booking_refreshes_list_and_report (2.61s)
+
+==============================================================================
+判分摘要（维度权重合计 100；resolved = 所有启用的必测项全部通过）
+==============================================================================
+维度                            权重       通过/总数       得分
+时区与自然日归属                      12         4/4     12.0
+排序、筛选与分页                      10         5/5     10.0
+时段冲突与修改/取消                    12         8/8     12.0
+拆段计费与 half-up 舍入              12         5/5     12.0
+月结汇总与缓存一致性                    14         5/5     14.0
+CSV 导出                         8         4/4      8.0
+入参校验与错误码                       5         5/5      5.0
+既有功能回归                         5         4/4      5.0
+独立 Oracle 属性对照                 8         5/5      8.0
+性能预算（3000 条）                   2         1/1      2.0
+页面交互与跨时区展示（E2E）               12         7/7     12.0
+------------------------------------------------------------------------------
+用例：53 个｜通过 53｜失败 0｜错误 0｜跳过 0
+总分：100.0 / 100.0｜E2E：启用
+结论：✅ RESOLVED（通过）
+==============================================================================
+报告已写入：C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-8247\evidence\reference_pass.json

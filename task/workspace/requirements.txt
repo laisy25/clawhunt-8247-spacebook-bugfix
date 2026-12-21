@@ -1,0 +1,10 @@
+# 运行依赖
+fastapi>=0.110,<1.0
+uvicorn>=0.29,<1.0
+pydantic>=2.5,<3
+
+# 测试依赖（现有基础用例使用）
+pytest>=8,<10
+httpx>=0.27,<1
+
+# 本机实测版本：fastapi 0.141.1 / uvicorn 0.34.0 / pydantic 2.13.5 / pytest 9.2.0 / httpx 0.28.1

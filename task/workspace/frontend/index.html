@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>云栖空间 · 预约与结算台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>云栖空间 · 预约与结算台</h1>
+        <p class="subtitle">共享办公工位 / 会议室预约与月度结算 · 运营时区 UTC+8（Asia/Shanghai）</p>
+      </div>
+      <span class="badge">内部运营后台</span>
+    </header>
+
+    <main>
+      <section class="card" id="booking-section">
+        <div class="section-head">
+          <h2>预约列表</h2>
+          <div class="filters">
+            <label>
+              日期
+              <input type="date" id="date-filter" data-testid="date-filter" />
+            </label>
+            <label>
+              状态
+              <select id="status-filter" data-testid="status-filter">
+                <option value="">全部</option>
+                <option value="confirmed">已确认</option>
+                <option value="cancelled">已取消</option>
+              </select>
+            </label>
+            <button type="button" id="search-btn" data-testid="search-btn" class="primary">查询</button>
+            <button type="button" id="reset-btn" data-testid="reset-btn">重置</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table data-testid="booking-table">
+            <thead>
+              <tr>
+                <th>预约号</th>
+                <th>空间</th>
+                <th>客户</th>
+                <th>开始（UTC+8）</th>
+                <th>结束（UTC+8）</th>
+                <th>时长</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="booking-tbody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="booking-empty" data-testid="booking-empty" hidden>当前筛选条件下没有预约。</p>
+        <div class="pager">
+          <button type="button" id="prev-page" data-testid="prev-page">上一页</button>
+          <span id="pagination-info" data-testid="pagination-info">第 1 / 1 页 · 共 0 条</span>
+          <button type="button" id="next-page" data-testid="next-page">下一页</button>
+        </div>
+      </section>
+
+      <section class="card" id="create-section">
+        <h2>新建预约</h2>
+        <form id="create-form" data-testid="create-form">
+          <label>
+            空间
+            <select id="create-space" data-testid="create-space" required></select>
+          </label>
+          <label>
+            客户名称
+            <input
+              id="create-customer"
+              data-testid="create-customer"
+              type="text"
+              maxlength="40"
+              required
+              placeholder="如：星澜设计工作室"
+            />
+          </label>
+          <label>
+            开始（UTC+8）
+            <input id="create-start" data-testid="create-start" type="datetime-local" step="60" required />
+          </label>
+          <label>
+            结束（UTC+8）
+            <input id="create-end" data-testid="create-end" type="datetime-local" step="60" required />
+          </label>
+          <button type="submit" data-testid="create-submit" class="primary">提交预约</button>
+        </form>
+        <p id="create-message" data-testid="create-message" class="message" hidden></p>
+        <p id="action-message" data-testid="action-message" class="message" hidden></p>
+      </section>
+
+      <section class="card" id="report-section">
+        <div class="section-head">
+          <h2>月度结算</h2>
+          <div class="filters">
+            <label>
+              月份
+              <input type="month" id="report-month" data-testid="report-month" />
+            </label>
+            <button type="button" id="report-load" data-testid="report-load" class="primary">查看结算</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span>应收金额</span>
+            <strong id="report-total-amount" data-testid="report-total-amount">¥0.00</strong>
+          </div>
+          <div class="stat">
+            <span>计费时长（分钟）</span>
+            <strong id="report-total-minutes" data-testid="report-total-minutes">0</strong>
+          </div>
+          <div class="stat">
+            <span>预约笔数</span>
+            <strong id="report-total-count" data-testid="report-total-count">0</strong>
+          </div>
+        </div>
+        <h3>按日明细</h3>
+        <table data-testid="report-day-table">
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>预约笔数</th>
+              <th>时长（分钟）</th>
+              <th>金额</th>
+            </tr>
+          </thead>
+          <tbody id="report-day-tbody"></tbody>
+        </table>
+        <h3>按空间汇总</h3>
+        <table data-testid="report-space-table">
+          <thead>
+            <tr>
+              <th>空间</th>
+              <th>预约笔数</th>
+              <th>时长（分钟）</th>
+              <th>金额</th>
+            </tr>
+          </thead>
+          <tbody id="report-space-tbody"></tbody>
+        </table>
+        <p id="report-message" data-testid="report-message" class="message" hidden></p>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

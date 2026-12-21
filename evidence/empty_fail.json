@@ -1,0 +1,11 @@
+{
+  "task": "8247",
+  "workspace": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\deliveries\\clawhunt-8247\\task\\empty_submission",
+  "patch": null,
+  "e2e_enabled": true,
+  "resolved": false,
+  "score": 0.0,
+  "reason": "submission_incomplete",
+  "message": "提交缺少必要入口/目录：['run.py', 'app', 'frontend']（空提交或未实现的可运行应用无法通过判分）",
+  "duration_s": 0.0
+}

@@ -1,0 +1,527 @@
+被测提交：C:\Users\36315\AppData\Local\Temp\spacebook-verify-4nm9dafs\submission
+运行命令：C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest tests -q --tb=short -rf -p no:cacheprovider -p no:asyncio -p no:randomly -W ignore::DeprecationWarning --junitxml C:\Users\36315\AppData\Local\Temp\spacebook-verify-4nm9dafs\junit.xml
+------------------------------------------------------------------------------
+FFFF.F.FF.FFFFFFFFFFFFFF..FFFFFFFFF.FFFFFF....FFFFFFF                    [100%]
+================================== FAILURES ===================================
+________________________ test_all_seed_booking_amounts ________________________
+tests\test_acceptance_billing.py:39: in test_all_seed_booking_amounts
+    assert actual == EXPECTED_AMOUNTS
+E   assert {101: (120, 9..., 25600), ...} == {101: (120, 9..., 25600), ...}
+E     
+E     Omitting 22 identical items, use -vv to show
+E     Differing items:
+E     {105: (30, 2425)} != {105: (30, 2426)}
+E     {124: (30, 2425)} != {124: (30, 2426)}
+E     Use -v to get more diff
+_________________ test_half_up_rounding_not_bankers_or_float __________________
+tests\test_acceptance_billing.py:57: in test_half_up_rounding_not_bankers_or_float
+    assert first["amount_cents"] == 3153, f"39 分钟 half-up 应为 3153，实际 {first['amount_cents']}"
+E   AssertionError: 39 分钟 half-up 应为 3153，实际 3152
+E   assert 3152 == 3153
+_______________ test_segment_level_rounding_for_cross_midnight ________________
+tests\test_acceptance_billing.py:84: in test_segment_level_rounding_for_cross_midnight
+    assert booking["amount_cents"] == 2426
+E   assert 2425 == 2426
+________ test_cross_month_booking_splits_amount_and_report_attribution ________
+tests\test_acceptance_billing.py:99: in test_cross_month_booking_splits_amount_and_report_attribution
+    assert booking["amount_cents"] == 2426
+E   assert 2425 == 2426
+_______________________ test_nested_booking_is_rejected _______________________
+tests\test_acceptance_conflict.py:23: in test_nested_booking_is_rejected
+    _assert_conflict(_create(api_client, 3, "2027-07-01T11:00:00+08:00", "2027-07-01T12:00:00+08:00"))
+tests\test_acceptance_conflict.py:15: in _assert_conflict
+    assert resp.status_code == 409, f"期望 409，实际 {resp.status_code} {resp.text[:300]}"
+E   AssertionError: 期望 409，实际 201 {"id":126,"space_id":3,"space_name":"会议室·青竹（6 人）","customer_name":"冲突测试（示例）","start_at":"2027-07-01T11:00:00Z","end_at":"2027-07-01T12:00:00Z","status":"confirmed","duration_minutes":60,"amount_cents":12800,"created_at":"2026-12-21T12:26:34Z","cancelled_at":null}
+E   assert 201 == 409
+E    +  where 201 = <Response [201 Created]>.status_code
+_____________________ test_adjacent_bookings_are_allowed ______________________
+tests\test_acceptance_conflict.py:37: in test_adjacent_bookings_are_allowed
+    before = helpers.assert_created(_create(api_client, 3, "2027-07-03T09:00:00+08:00", "2027-07-03T10:00:00+08:00"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+helpers.py:46: in assert_created
+    assert resp.status_code == 201, f"POST /api/bookings -> {resp.status_code} {resp.text[:300]}"
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: POST /api/bookings -> 409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #128 冲突，请更换时间或空间"}}
+_______________ test_cancelled_booking_does_not_block_the_slot ________________
+tests\test_acceptance_conflict.py:52: in test_cancelled_booking_does_not_block_the_slot
+    again = helpers.assert_created(_create(api_client, 4, "2027-07-04T10:00:00+08:00", "2027-07-04T11:00:00+08:00"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+helpers.py:46: in assert_created
+    assert resp.status_code == 201, f"POST /api/bookings -> {resp.status_code} {resp.text[:300]}"
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: POST /api/bookings -> 409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #129 冲突，请更换时间或空间"}}
+_______________ test_patch_excludes_self_and_checks_new_overlap _______________
+tests\test_acceptance_conflict.py:70: in test_patch_excludes_self_and_checks_new_overlap
+    assert extended.status_code == 200, f"PATCH 延长自身时段被误判冲突：{extended.status_code} {extended.text[:300]}"
+E   AssertionError: PATCH 延长自身时段被误判冲突：409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #132 冲突，请更换时间或空间"}}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+_______________ test_patch_allows_adjacent_but_rejects_overlap ________________
+tests\test_acceptance_conflict.py:99: in test_patch_allows_adjacent_but_rejects_overlap
+    assert moved.status_code == 200, f"相邻时段 PATCH 应允许：{moved.status_code} {moved.text[:300]}"
+E   AssertionError: 相邻时段 PATCH 应允许：409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #134 冲突，请更换时间或空间"}}
+E   assert 409 == 200
+E    +  where 409 = <Response [409 Conflict]>.status_code
+__________________ test_patch_cancelled_booking_is_rejected ___________________
+tests\test_acceptance_conflict.py:120: in test_patch_cancelled_booking_is_rejected
+    assert resp.status_code == 409, f"已取消预约不可修改，期望 409，实际 {resp.status_code}"
+E   AssertionError: 已取消预约不可修改，期望 409，实际 200
+E   assert 200 == 409
+E    +  where 200 = <Response [200 OK]>.status_code
+____________ test_full_export_matches_oracle_and_is_not_truncated _____________
+tests\test_acceptance_export.py:29: in test_full_export_matches_oracle_and_is_not_truncated
+    assert rows == expected
+E   AssertionError: assert [{'id': '101'...）', ...}, ...] == [{'id': '108'...）', ...}, ...]
+E     
+E     At index 0 diff: {'id': '101', 'space_id': '1', 'space_name': '静音工位 A-01', 'customer_name': '陈一诺（示例）', 'start_local': '2026-12-30 01:00', 'end_local': '2026-12-30 03:00', 'duration_minutes': '120', 'amount_cents': '9700', 'status': 'confirmed'} != {'id': '108', 'space_id': '4', 'space_name': '会议室·远山（12 人）', 'customer_name': '星河传媒, 市场部', 'start_local': '2026-12-29 09:00', 'end_local': '2026-12-29 10:00', 'duration_minutes': '60', 'amount_cents': '16800', 'status': 'confirmed'}
+E     Use -v to get more diff
+_______________ test_export_date_filter_uses_overlap_semantics ________________
+tests\test_acceptance_export.py:54: in test_export_date_filter_uses_overlap_semantics
+    assert [row["id"] for row in rows] == ["102", "124", "103", "112", "113", "121", "104", "105"]
+E   AssertionError: assert ['104', '105'... '114', '121'] == ['102', '124'...', '121', ...]
+E     
+E     At index 0 diff: '104' != '102'
+E     Right contains 2 more items, first extra item: '104'
+E     Use -v to get more diff
+____________________ test_export_status_and_space_filters _____________________
+tests\test_acceptance_export.py:70: in test_export_status_and_space_filters
+    assert rows == oracle.expected_export(spaces, bookings, status="cancelled")
+E   AssertionError: assert [{'id': '101'...）', ...}, ...] == [{'id': '122'...技, 行政部', ...}]
+E     
+E     At index 0 diff: {'id': '101', 'space_id': '1', 'space_name': '静音工位 A-01', 'customer_name': '陈一诺（示例）', 'start_local': '2026-12-30 01:00', 'end_local': '2026-12-30 03:00', 'duration_minutes': '120', 'amount_cents': '9700', 'status': 'confirmed'} != {'id': '122', 'space_id': '2', 'space_name': '静音工位 A-02', 'customer_name': '星河传媒, 市场部', 'start_local': '2026-12-29 09:00', 'end_local': '2026-12-29 09:30', 'duration_minutes': '30', 'amount_cents': '2425', 'status': 'cancelled'}
+E     Left contains 21 more items, first extra item: {'id': '104', 'space_id': '3', 'space_name': '会议室·青竹（...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_csv_quoting_roundtrips_special_customer_names ______________
+tests\test_acceptance_export.py:89: in test_csv_quoting_roundtrips_special_customer_names
+    assert all(None not in row for row in rows), "存在多余列（CSV 转义错误）"
+E   AssertionError: 存在多余列（CSV 转义错误）
+E   assert False
+E    +  where False = all(<generator object test_csv_quoting_roundtrips_special_customer_names.<locals>.<genexpr> at 0x0000026DC86671D0>)
+_________________ test_list_order_matches_start_time_then_id __________________
+tests\test_acceptance_pagination.py:19: in test_list_order_matches_start_time_then_id
+    assert helpers.ids_of(payload) == FULL_ORDER
+E   assert [101, 102, 10...105, 106, ...] == [108, 122, 10...118, 115, ...]
+E     
+E     At index 0 diff: 101 != 108
+E     Use -v to get more diff
+_______________ test_pagination_pages_partition_the_sorted_list _______________
+tests\test_acceptance_pagination.py:43: in test_pagination_pages_partition_the_sorted_list
+    assert collected == FULL_ORDER
+E   assert [101, 102, 10...105, 106, ...] == [108, 122, 10...118, 115, ...]
+E     
+E     At index 0 diff: 101 != 108
+E     Use -v to get more diff
+___________ test_date_filter_is_applied_before_pagination_and_total ___________
+tests\test_acceptance_pagination.py:59: in test_date_filter_is_applied_before_pagination_and_total
+    assert helpers.ids_of(payload) == expected_ids, f"page={page}"
+E   AssertionError: page=1
+E   assert [] == [102, 124, 103]
+E     
+E     Right contains 3 more items, first extra item: 102
+E     Use -v to get more diff
+_______________ test_status_and_space_filters_combine_with_date _______________
+tests\test_acceptance_pagination.py:73: in test_status_and_space_filters_combine_with_date
+    assert helpers.ids_of(cancelled) == [122, 120, 121]
+E   assert [120, 121, 122] == [122, 120, 121]
+E     
+E     At index 0 diff: 120 != 122
+E     Use -v to get more diff
+___________________ test_page_size_bounds_and_page_metadata ___________________
+tests\test_acceptance_pagination.py:95: in test_page_size_bounds_and_page_metadata
+    assert one["items"][0]["id"] == FULL_ORDER[0]
+E   assert 101 == 108
+___________________ test_december_2026_report_exact_totals ____________________
+tests\test_acceptance_report.py:12: in test_december_2026_report_exact_totals
+    assert report["booking_count"] == 18
+E   assert 19 == 18
+___________ test_january_2027_report_attributes_cross_year_segments ___________
+tests\test_acceptance_report.py:38: in test_january_2027_report_attributes_cross_year_segments
+    assert report["booking_count"] == 5
+E   assert 2 == 5
+___________________ test_report_reflects_writes_immediately ___________________
+tests\test_acceptance_report.py:100: in test_report_reflects_writes_immediately
+    assert after_create["booking_count"] == 1
+E   assert 0 == 1
+_____________ test_date_filter_matches_business_local_day_not_utc _____________
+tests\test_acceptance_timezone.py:25: in test_date_filter_matches_business_local_day_not_utc
+    assert helpers.ids_of(payload) == expected_ids, (
+E   AssertionError: date=2026-12-29: 期望 [108, 122, 106, 119, 118, 115, 107, 109]，实际 [106, 107, 108, 109, 115, 118, 119, 122]
+E   assert [106, 107, 10...115, 118, ...] == [108, 122, 10...118, 115, ...]
+E     
+E     At index 0 diff: 106 != 108
+E     Use -v to get more diff
+______________ test_offset_inputs_are_normalized_to_same_instant ______________
+tests\test_acceptance_timezone.py:47: in test_offset_inputs_are_normalized_to_same_instant
+    assert booking["start_at"] == "2027-03-01T02:00:00Z", booking["start_at"]
+E   AssertionError: 2027-03-01T10:00:00Z
+E   assert '2027-03-01T10:00:00Z' == '2027-03-01T02:00:00Z'
+E     
+E     - 2027-03-01T02:00:00Z
+E     ?             -
+E     + 2027-03-01T10:00:00Z
+E     ?            +
+___________ test_cross_midnight_booking_belongs_to_both_local_days ____________
+tests\test_acceptance_timezone.py:92: in test_cross_midnight_booking_belongs_to_both_local_days
+    assert (booking["id"] in helpers.ids_of(payload)) is should_hit, (
+E   AssertionError: date=2027-03-06: 期望命中=True
+E   assert (126 in []) is True
+E    +  where [] = <function ids_of at 0x0000026DC83A9E80>({'items': [], 'page': 1, 'page_size': 100, 'total': 26, ...})
+E    +    where <function ids_of at 0x0000026DC83A9E80> = helpers.ids_of
+___ test_early_morning_local_booking_is_not_attributed_to_previous_utc_day ____
+tests\test_acceptance_timezone.py:108: in test_early_morning_local_booking_is_not_attributed_to_previous_utc_day
+    assert booking["start_at"] == "2027-03-09T16:30:00Z"
+E   AssertionError: assert '2027-03-10T00:30:00Z' == '2027-03-09T16:30:00Z'
+E     
+E     - 2027-03-09T16:30:00Z
+E     ?          - ^^
+E     + 2027-03-10T00:30:00Z
+E     ?         +  ^^
+____________ test_naive_and_badly_formatted_datetimes_are_rejected ____________
+tests\test_acceptance_validation.py:25: in test_naive_and_badly_formatted_datetimes_are_rejected
+    assert naive_start.status_code == 422, f"naive start 应 422，实际 {naive_start.status_code} {naive_start.text[:200]}"
+E   AssertionError: naive start 应 422，实际 201 {"id":125,"space_id":4,"space_name":"会议室·远山（12 人）","customer_name":"校验测试（示例）","start_at":"2027-12-01T10:00:00Z","end_at":"2027-12-01T10:30:00Z","status":"confirmed","duration_minutes":30,"amount_cents
+E   assert 201 == 422
+E    +  where 201 = <Response [201 Created]>.status_code
+______________________ test_duration_bounds_are_enforced ______________________
+tests\test_acceptance_validation.py:47: in test_duration_bounds_are_enforced
+    assert short.status_code == 422, f"29 分钟应 422，实际 {short.status_code} {short.text[:200]}"
+E   AssertionError: 29 分钟应 422，实际 409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #125 冲突，请更换时间或空间"}}
+E   assert 409 == 422
+E    +  where 409 = <Response [409 Conflict]>.status_code
+___________________ test_customer_name_validation_and_trim ____________________
+tests\test_acceptance_validation.py:92: in test_customer_name_validation_and_trim
+    assert blank.status_code == 422, f"空白客户名应 422，实际 {blank.status_code}"
+E   AssertionError: 空白客户名应 422，实际 409
+E   assert 409 == 422
+E    +  where 409 = <Response [409 Conflict]>.status_code
+______________________ test_unknown_resources_return_404 ______________________
+tests\test_acceptance_validation.py:124: in test_unknown_resources_return_404
+    assert resp.status_code == 404, f"未知空间应 404，实际 {resp.status_code} {resp.text[:200]}"
+E   AssertionError: 未知空间应 404，实际 500 Internal Server Error
+E   assert 500 == 404
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+______________ test_report_export_list_within_budget_and_correct ______________
+tests\test_performance.py:45: in test_report_export_list_within_budget_and_correct
+    assert report == expected_report, "3000 条规模下的 2026-12 月结结果与 oracle 不一致"
+E   AssertionError: 3000 条规模下的 2026-12 月结结果与 oracle 不一致
+E   assert {'month': '20...': 51630, ...} == {'month': '20...': 52229, ...}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'total_minutes': 51630} != {'total_minutes': 52229}
+E     {'by_day': [{'date': '2026-12-01', 'booking_count': 16, 'minutes': 1425, 'amount_cents': 274413}, {'date': '2026-12-02...230, 'amount_cents': 179001}, {'date': '2026-12-06', 'booking_count': 7, 'minutes': 780, 'amount_cents': 114825}, ...]} != {'by_day': [{'date': '2026-12-01', 'booking_count': 24, 'minutes': 2369, 'amount_cents': 410238}, {'date': '2026-12-02...881, 'amount_cents': 328126}, {'date': '2026-12-06', 'booking_count': 8, 'minutes': 675, 'amount_cen...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________________ test_all_booking_rows_match_oracle ______________________
+tests\test_property_oracle.py:37: in test_all_booking_rows_match_oracle
+    assert row[key] == exp[key], f"id={exp['id']} 字段 {key}: 实际 {row[key]!r}，期望 {exp[key]!r}"
+E   AssertionError: id=503 字段 amount_cents: 实际 2425，期望 2426
+E   assert 2425 == 2426
+________________ test_list_filters_and_pagination_match_oracle ________________
+tests\test_property_oracle.py:72: in test_list_filters_and_pagination_match_oracle
+    assert helpers.ids_of(got) == helpers.ids_of(expected), f"{label} ids 不一致"
+E   AssertionError: case={'date_text': None, 'status': None, 'space_id': None, 'page': 1, 'page_size': 10} ids 不一致
+E   assert [501, 502, 50...505, 506, ...] == [501, 535, 50...546, 537, ...]
+E     
+E     At index 1 diff: 502 != 535
+E     Use -v to get more diff
+____________________ test_report_matches_oracle_for_months ____________________
+tests\test_property_oracle.py:84: in test_report_matches_oracle_for_months
+    assert got == expected, f"month={month} 报表与 oracle 不一致"
+E   AssertionError: month=2026-11 报表与 oracle 不一致
+E   assert {'month': '20...tes': 90, ...} == {'month': '20...utes': 0, ...}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'total_minutes': 90} != {'total_minutes': 0}
+E     {'by_day': [{'date': '2026-11-30', 'booking_count': 1, 'minutes': 90, 'amount_cents': 7275}]} != {'by_day': []}
+E     {'total_amount_cents': 7275} != {'total_amount_cents': 0}
+E     {'by_space': [{'space_id': 2, 'space_name': '静音工位 A-02', 'booking_count': 1, 'minutes': 90, ...}]} != {'by_space': []}
+E     {'booking_count': 1} != {'booking_count': 0}
+E     Use -v to get more diff
+_________________________ test_export_matches_oracle __________________________
+tests\test_property_oracle.py:113: in test_export_matches_oracle
+    assert rows == expected, f"export case={case} 与 oracle 不一致"
+E   AssertionError: export case={'date_text': None, 'status': None, 'space_id': None} 与 oracle 不一致
+E   assert [{'id': '501'...）', ...}, ...] == [{'id': '501'...）', ...}, ...]
+E     
+E     At index 0 diff: {'id': '501', 'space_id': '2', 'space_name': '静音工位 A-02', 'customer_name': '远山咨询（示例）', 'start_local': '2026-11-30 16:30', 'end_local': '2026-11-30 18:00', 'duration_minutes': '90', 'amount_cents': '7275', 'status': 'confirmed'} != {'id': '501', 'space_id': '2', 'space_name': '静音工位 A-02', 'customer_name': '远山咨询（示例）', 'start_local': '2026-12-01 00:30', 'end_local': '2026-12-01 02:00', 'duration_minutes': '90', 'amount_cents': '7275', 'status': 'confirmed'}
+E     Use -v to get more diff
+___________ test_dynamic_writes_match_oracle_and_month_attribution ____________
+tests\test_property_oracle.py:131: in test_dynamic_writes_match_oracle_and_month_attribution
+    assert first["start_at"] == "2027-06-01T14:00:00Z"
+E   AssertionError: assert '2027-06-01T22:00:00Z' == '2027-06-01T14:00:00Z'
+E     
+E     - 2027-06-01T14:00:00Z
+E     ?            ^^
+E     + 2027-06-01T22:00:00Z
+E     ?            ^^
+_ test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai] _
+tests\test_ui_e2e.py:88: in test_ui_display_and_date_filter_independent_of_browser_timezone
+    _wait_ids(page, expected_ids)
+tests\test_ui_e2e.py:29: in _wait_ids
+    page.wait_for_function(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:12761: in wait_for_function
+    self._sync(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_page.py:1151: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_frame.py:940: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+_ test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles] _
+tests\test_ui_e2e.py:88: in test_ui_display_and_date_filter_independent_of_browser_timezone
+    _wait_ids(page, expected_ids)
+tests\test_ui_e2e.py:29: in _wait_ids
+    page.wait_for_function(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:12761: in wait_for_function
+    self._sync(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_page.py:1151: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_frame.py:940: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+____________________ test_ui_pagination_order_and_controls ____________________
+tests\test_ui_e2e.py:123: in test_ui_pagination_order_and_controls
+    page.wait_for_function(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:12761: in wait_for_function
+    self._sync(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_page.py:1151: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_frame.py:940: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+____________________ test_ui_monthly_report_matches_oracle ____________________
+tests\test_ui_e2e.py:161: in test_ui_monthly_report_matches_oracle
+    _wait_money(page, expected["total_amount_cents"])
+tests\test_ui_e2e.py:38: in _wait_money
+    page.wait_for_function(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:12761: in wait_for_function
+    self._sync(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_page.py:1151: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_frame.py:940: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+____ test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report _____
+tests\test_ui_e2e.py:216: in test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report
+    _wait_money(page, baseline["total_amount_cents"] + 38400)
+tests\test_ui_e2e.py:38: in _wait_money
+    page.wait_for_function(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:12761: in wait_for_function
+    self._sync(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_page.py:1151: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_frame.py:940: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+_______________ test_ui_conflict_message_and_no_booking_created _______________
+tests\test_ui_e2e.py:254: in test_ui_conflict_message_and_no_booking_created
+    page.wait_for_function(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:12761: in wait_for_function
+    self._sync(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_page.py:1151: in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_frame.py:940: in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+______________ test_ui_cancel_booking_refreshes_list_and_report _______________
+tests\test_ui_e2e.py:280: in test_ui_cancel_booking_refreshes_list_and_report
+    assert after["total_amount_cents"] == before["total_amount_cents"] + 4850
+E   assert 9700 == (9700 + 4850)
+=========================== short test summary info ===========================
+FAILED tests/test_acceptance_billing.py::test_all_seed_booking_amounts - asse...
+FAILED tests/test_acceptance_billing.py::test_half_up_rounding_not_bankers_or_float
+FAILED tests/test_acceptance_billing.py::test_segment_level_rounding_for_cross_midnight
+FAILED tests/test_acceptance_billing.py::test_cross_month_booking_splits_amount_and_report_attribution
+FAILED tests/test_acceptance_conflict.py::test_nested_booking_is_rejected - A...
+FAILED tests/test_acceptance_conflict.py::test_adjacent_bookings_are_allowed
+FAILED tests/test_acceptance_conflict.py::test_cancelled_booking_does_not_block_the_slot
+FAILED tests/test_acceptance_conflict.py::test_patch_excludes_self_and_checks_new_overlap
+FAILED tests/test_acceptance_conflict.py::test_patch_allows_adjacent_but_rejects_overlap
+FAILED tests/test_acceptance_conflict.py::test_patch_cancelled_booking_is_rejected
+FAILED tests/test_acceptance_export.py::test_full_export_matches_oracle_and_is_not_truncated
+FAILED tests/test_acceptance_export.py::test_export_date_filter_uses_overlap_semantics
+FAILED tests/test_acceptance_export.py::test_export_status_and_space_filters
+FAILED tests/test_acceptance_export.py::test_csv_quoting_roundtrips_special_customer_names
+FAILED tests/test_acceptance_pagination.py::test_list_order_matches_start_time_then_id
+FAILED tests/test_acceptance_pagination.py::test_pagination_pages_partition_the_sorted_list
+FAILED tests/test_acceptance_pagination.py::test_date_filter_is_applied_before_pagination_and_total
+FAILED tests/test_acceptance_pagination.py::test_status_and_space_filters_combine_with_date
+FAILED tests/test_acceptance_pagination.py::test_page_size_bounds_and_page_metadata
+FAILED tests/test_acceptance_report.py::test_december_2026_report_exact_totals
+FAILED tests/test_acceptance_report.py::test_january_2027_report_attributes_cross_year_segments
+FAILED tests/test_acceptance_report.py::test_report_reflects_writes_immediately
+FAILED tests/test_acceptance_timezone.py::test_date_filter_matches_business_local_day_not_utc
+FAILED tests/test_acceptance_timezone.py::test_offset_inputs_are_normalized_to_same_instant
+FAILED tests/test_acceptance_timezone.py::test_cross_midnight_booking_belongs_to_both_local_days
+FAILED tests/test_acceptance_timezone.py::test_early_morning_local_booking_is_not_attributed_to_previous_utc_day
+FAILED tests/test_acceptance_validation.py::test_naive_and_badly_formatted_datetimes_are_rejected
+FAILED tests/test_acceptance_validation.py::test_duration_bounds_are_enforced
+FAILED tests/test_acceptance_validation.py::test_customer_name_validation_and_trim
+FAILED tests/test_acceptance_validation.py::test_unknown_resources_return_404
+FAILED tests/test_performance.py::test_report_export_list_within_budget_and_correct
+FAILED tests/test_property_oracle.py::test_all_booking_rows_match_oracle - As...
+FAILED tests/test_property_oracle.py::test_list_filters_and_pagination_match_oracle
+FAILED tests/test_property_oracle.py::test_report_matches_oracle_for_months
+FAILED tests/test_property_oracle.py::test_export_matches_oracle - AssertionE...
+FAILED tests/test_property_oracle.py::test_dynamic_writes_match_oracle_and_month_attribution
+FAILED tests/test_ui_e2e.py::test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai]
+FAILED tests/test_ui_e2e.py::test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles]
+FAILED tests/test_ui_e2e.py::test_ui_pagination_order_and_controls - playwrig...
+FAILED tests/test_ui_e2e.py::test_ui_monthly_report_matches_oracle - playwrig...
+FAILED tests/test_ui_e2e.py::test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report
+FAILED tests/test_ui_e2e.py::test_ui_conflict_message_and_no_booking_created
+FAILED tests/test_ui_e2e.py::test_ui_cancel_booking_refreshes_list_and_report
+43 failed, 10 passed in 82.95s (0:01:22)
+------------------------------------------------------------------------------
+
+逐用例结果：
+  [FAIL] tests.test_acceptance_billing::test_all_seed_booking_amounts (2.44s)
+         ↳ assert {101: (120, 9..., 25600), ...} == {101: (120, 9..., 25600), ...}      Omitting 22 identical items, use -vv to show   Differing items:   {105: (30, 2425)} != {105: (30, 2426)}   {124: (30, 2425)} != {124: (30, 2426)}   Use -v to get m
+  [FAIL] tests.test_acceptance_billing::test_half_up_rounding_not_bankers_or_float (0.01s)
+         ↳ AssertionError: 39 分钟 half-up 应为 3153，实际 3152 assert 3152 == 3153
+  [FAIL] tests.test_acceptance_billing::test_segment_level_rounding_for_cross_midnight (0.01s)
+         ↳ assert 2425 == 2426
+  [FAIL] tests.test_acceptance_billing::test_cross_month_booking_splits_amount_and_report_attribution (0.01s)
+         ↳ assert 2425 == 2426
+  [PASS] tests.test_acceptance_billing::test_same_day_long_booking_amount_and_report (0.02s)
+  [FAIL] tests.test_acceptance_conflict::test_nested_booking_is_rejected (2.62s)
+         ↳ AssertionError: 期望 409，实际 201 {"id":126,"space_id":3,"space_name":"会议室·青竹（6 人）","customer_name":"冲突测试（示例）","start_at":"2027-07-01T11:00:00Z","end_at":"2027-07-01T12:00:00Z","status":"confirmed","duration_minutes":60,"amount_cents":12800,"cr
+  [PASS] tests.test_acceptance_conflict::test_containing_booking_is_rejected (0.01s)
+  [FAIL] tests.test_acceptance_conflict::test_adjacent_bookings_are_allowed (0.01s)
+         ↳ AssertionError: POST /api/bookings -> 409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #128 冲突，请更换时间或空间"}}
+  [FAIL] tests.test_acceptance_conflict::test_cancelled_booking_does_not_block_the_slot (0.03s)
+         ↳ AssertionError: POST /api/bookings -> 409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #129 冲突，请更换时间或空间"}}
+  [PASS] tests.test_acceptance_conflict::test_other_space_does_not_conflict (0.02s)
+  [FAIL] tests.test_acceptance_conflict::test_patch_excludes_self_and_checks_new_overlap (0.02s)
+         ↳ AssertionError: PATCH 延长自身时段被误判冲突：409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #132 冲突，请更换时间或空间"}} assert 409 == 200  +  where 409 = <Response [409 Conflict]>.status_code
+  [FAIL] tests.test_acceptance_conflict::test_patch_allows_adjacent_but_rejects_overlap (0.03s)
+         ↳ AssertionError: 相邻时段 PATCH 应允许：409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #134 冲突，请更换时间或空间"}} assert 409 == 200  +  where 409 = <Response [409 Conflict]>.status_code
+  [FAIL] tests.test_acceptance_conflict::test_patch_cancelled_booking_is_rejected (0.03s)
+         ↳ AssertionError: 已取消预约不可修改，期望 409，实际 200 assert 200 == 409  +  where 200 = <Response [200 OK]>.status_code
+  [FAIL] tests.test_acceptance_export::test_full_export_matches_oracle_and_is_not_truncated (2.59s)
+         ↳ AssertionError: assert [{'id': '101'...）', ...}, ...] == [{'id': '108'...）', ...}, ...]    [+2 more lines; full report in element text]
+  [FAIL] tests.test_acceptance_export::test_export_date_filter_uses_overlap_semantics (0.01s)
+         ↳ AssertionError: assert ['104', '105'... '114', '121'] == ['102', '124'...', '121', ...]      At index 0 diff: '104' != '102'   Right contains 2 more items, first extra item: '104'   Use -v to get more diff
+  [FAIL] tests.test_acceptance_export::test_export_status_and_space_filters (0.01s)
+         ↳ AssertionError: assert [{'id': '101'...）', ...}, ...] == [{'id': '122'...技, 行政部', ...}]    [+4 more lines; full report in element text]
+  [FAIL] tests.test_acceptance_export::test_csv_quoting_roundtrips_special_customer_names (0.00s)
+         ↳ AssertionError: 存在多余列（CSV 转义错误） assert False  +  where False = all(<generator object test_csv_quoting_roundtrips_special_customer_names.<locals>.<genexpr> at 0x0000026DC86671D0>)
+  [FAIL] tests.test_acceptance_pagination::test_list_order_matches_start_time_then_id (2.63s)
+         ↳ assert [101, 102, 10...105, 106, ...] == [108, 122, 10...118, 115, ...]      At index 0 diff: 101 != 108   Use -v to get more diff
+  [FAIL] tests.test_acceptance_pagination::test_pagination_pages_partition_the_sorted_list (0.02s)
+         ↳ assert [101, 102, 10...105, 106, ...] == [108, 122, 10...118, 115, ...]      At index 0 diff: 101 != 108   Use -v to get more diff
+  [FAIL] tests.test_acceptance_pagination::test_date_filter_is_applied_before_pagination_and_total (0.01s)
+         ↳ AssertionError: page=1 assert [] == [102, 124, 103]      Right contains 3 more items, first extra item: 102   Use -v to get more diff
+  [FAIL] tests.test_acceptance_pagination::test_status_and_space_filters_combine_with_date (0.01s)
+         ↳ assert [120, 121, 122] == [122, 120, 121]      At index 0 diff: 120 != 122   Use -v to get more diff
+  [FAIL] tests.test_acceptance_pagination::test_page_size_bounds_and_page_metadata (0.01s)
+         ↳ assert 101 == 108
+  [FAIL] tests.test_acceptance_report::test_december_2026_report_exact_totals (1.50s)
+         ↳ assert 19 == 18
+  [FAIL] tests.test_acceptance_report::test_january_2027_report_attributes_cross_year_segments (0.01s)
+         ↳ assert 2 == 5
+  [PASS] tests.test_acceptance_report::test_empty_and_cancelled_only_months (0.01s)
+  [PASS] tests.test_acceptance_report::test_report_internal_consistency (0.00s)
+  [FAIL] tests.test_acceptance_report::test_report_reflects_writes_immediately (0.02s)
+         ↳ assert 0 == 1
+  [FAIL] tests.test_acceptance_timezone::test_date_filter_matches_business_local_day_not_utc (1.61s)
+         ↳ AssertionError: date=2026-12-29: 期望 [108, 122, 106, 119, 118, 115, 107, 109]，实际 [106, 107, 108, 109, 115, 118, 119, 122] assert [106, 107, 10...115, 118, ...] == [108, 122, 10...118, 115, ...]      At index 0 diff: 106 != 108   Use -v to ge
+  [FAIL] tests.test_acceptance_timezone::test_offset_inputs_are_normalized_to_same_instant (0.01s)
+         ↳ AssertionError: 2027-03-01T10:00:00Z assert '2027-03-01T10:00:00Z' == '2027-03-01T02:00:00Z'      - 2027-03-01T02:00:00Z   ?             -   + 2027-03-01T10:00:00Z   ?            +
+  [FAIL] tests.test_acceptance_timezone::test_cross_midnight_booking_belongs_to_both_local_days (0.02s)
+         ↳ AssertionError: date=2027-03-06: 期望命中=True assert (126 in []) is True  +  where [] = <function ids_of at 0x0000026DC83A9E80>({'items': [], 'page': 1, 'page_size': 100, 'total': 26, ...})  +    where <function ids_of at 0x0000026DC83A9E80> =
+  [FAIL] tests.test_acceptance_timezone::test_early_morning_local_booking_is_not_attributed_to_previous_utc_day (0.01s)
+         ↳ AssertionError: assert '2027-03-10T00:30:00Z' == '2027-03-09T16:30:00Z'      - 2027-03-09T16:30:00Z   ?          - ^^   + 2027-03-10T00:30:00Z   ?         +  ^^
+  [FAIL] tests.test_acceptance_validation::test_naive_and_badly_formatted_datetimes_are_rejected (1.53s)
+         ↳ AssertionError: naive start 应 422，实际 201 {"id":125,"space_id":4,"space_name":"会议室·远山（12 人）","customer_name":"校验测试（示例）","start_at":"2027-12-01T10:00:00Z","end_at":"2027-12-01T10:30:00Z","status":"confirmed","duration_minutes":30,"amount_cent
+  [FAIL] tests.test_acceptance_validation::test_duration_bounds_are_enforced (0.01s)
+         ↳ AssertionError: 29 分钟应 422，实际 409 {"detail":{"code":"SLOT_CONFLICT","message":"该时段与预约 #125 冲突，请更换时间或空间"}} assert 409 == 422  +  where 409 = <Response [409 Conflict]>.status_code
+  [FAIL] tests.test_acceptance_validation::test_customer_name_validation_and_trim (0.00s)
+         ↳ AssertionError: 空白客户名应 422，实际 409 assert 409 == 422  +  where 409 = <Response [409 Conflict]>.status_code
+  [FAIL] tests.test_acceptance_validation::test_unknown_resources_return_404 (0.02s)
+         ↳ AssertionError: 未知空间应 404，实际 500 Internal Server Error assert 500 == 404  +  where 500 = <Response [500 Internal Server Error]>.status_code
+  [PASS] tests.test_acceptance_validation::test_invalid_query_parameters_return_422 (0.01s)
+  [FAIL] tests.test_performance::test_report_export_list_within_budget_and_correct (2.85s)
+         ↳ AssertionError: 3000 条规模下的 2026-12 月结结果与 oracle 不一致 assert {'month': '20...': 51630, ...} == {'month': '20...': 52229, ...}      Omitting 2 identical items, use -vv to show   Differing items:   {'total_minutes': 51630} != {'total_minutes': 
+  [FAIL] tests.test_property_oracle::test_all_booking_rows_match_oracle (1.55s)
+         ↳ AssertionError: id=503 字段 amount_cents: 实际 2425，期望 2426 assert 2425 == 2426
+  [FAIL] tests.test_property_oracle::test_list_filters_and_pagination_match_oracle (0.01s)
+         ↳ AssertionError: case={'date_text': None, 'status': None, 'space_id': None, 'page': 1, 'page_size': 10} ids 不一致 assert [501, 502, 50...505, 506, ...] == [501, 535, 50...546, 537, ...]      At index 1 diff: 502 != 535   Use -v to get more dif
+  [FAIL] tests.test_property_oracle::test_report_matches_oracle_for_months (0.01s)
+         ↳ AssertionError: month=2026-11 报表与 oracle 不一致 assert {'month': '20...tes': 90, ...} == {'month': '20...utes': 0, ...}      Omitting 2 identical items, use -vv to show   Differing items:   {'total_minutes': 90} != {'total_minutes': 0}   {'by_
+  [FAIL] tests.test_property_oracle::test_export_matches_oracle (0.01s)
+         ↳ AssertionError: export case={'date_text': None, 'status': None, 'space_id': None} 与 oracle 不一致 assert [{'id': '501'...）', ...}, ...] == [{'id': '501'...）', ...}, ...]    [+2 more lines; full report in element text]
+  [FAIL] tests.test_property_oracle::test_dynamic_writes_match_oracle_and_month_attribution (2.53s)
+         ↳ AssertionError: assert '2027-06-01T22:00:00Z' == '2027-06-01T14:00:00Z'      - 2027-06-01T14:00:00Z   ?            ^^   + 2027-06-01T22:00:00Z   ?            ^^
+  [PASS] tests.test_regression_basic::test_health_and_spaces (2.52s)
+  [PASS] tests.test_regression_basic::test_create_get_patch_name_cancel_and_idempotent_cancel (0.04s)
+  [PASS] tests.test_regression_basic::test_status_filter_without_date (0.04s)
+  [PASS] tests.test_regression_basic::test_static_frontend_and_export_header (0.09s)
+  [FAIL] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[Asia/Shanghai] (10.75s)
+         ↳ playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+  [FAIL] tests.test_ui_e2e::test_ui_display_and_date_filter_independent_of_browser_timezone[America/Los_Angeles] (8.38s)
+         ↳ playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+  [FAIL] tests.test_ui_e2e::test_ui_pagination_order_and_controls (8.39s)
+         ↳ playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+  [FAIL] tests.test_ui_e2e::test_ui_monthly_report_matches_oracle (8.39s)
+         ↳ playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+  [FAIL] tests.test_ui_e2e::test_ui_create_cross_midnight_in_foreign_timezone_and_refresh_report (8.89s)
+         ↳ playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+  [FAIL] tests.test_ui_e2e::test_ui_conflict_message_and_no_booking_created (8.89s)
+         ↳ playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 8000ms exceeded.
+  [FAIL] tests.test_ui_e2e::test_ui_cancel_booking_refreshes_list_and_report (2.10s)
+         ↳ assert 9700 == (9700 + 4850)
+
+==============================================================================
+判分摘要（维度权重合计 100；resolved = 所有启用的必测项全部通过）
+==============================================================================
+维度                            权重       通过/总数       得分
+时区与自然日归属                      12         0/4      0.0
+排序、筛选与分页                      10         0/5      0.0
+时段冲突与修改/取消                    12         2/8      3.0
+拆段计费与 half-up 舍入              12         1/5      2.4
+月结汇总与缓存一致性                    14         2/5      5.6
+CSV 导出                         8         0/4      0.0
+入参校验与错误码                       5         1/5      1.0
+既有功能回归                         5         4/4      5.0
+独立 Oracle 属性对照                 8         0/5      0.0
+性能预算（3000 条）                   2         0/1      0.0
+页面交互与跨时区展示（E2E）               12         0/7      0.0
+------------------------------------------------------------------------------
+用例：53 个｜通过 10｜失败 43｜错误 0｜跳过 0
+总分：17.0 / 100.0｜E2E：启用
+结论：❌ NOT RESOLVED（未通过）
+==============================================================================
+报告已写入：C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-8247\evidence\initial_fail.json

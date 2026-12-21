@@ -1,0 +1,3 @@
+
+❌ 提交无法进入判分：提交缺少必要入口/目录：['run.py', 'app', 'frontend']（空提交或未实现的可运行应用无法通过判分）
+   结论：❌ NOT RESOLVED（submission_incomplete）

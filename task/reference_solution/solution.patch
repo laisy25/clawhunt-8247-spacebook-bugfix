@@ -1,0 +1,783 @@
+diff --git a/app/pricing.py b/app/pricing.py
+--- a/app/pricing.py
++++ b/app/pricing.py
+@@ -1,14 +1,35 @@
+-"""计费：按空间小时费率与预约时长计算金额（单位：分）。"""
++"""计费：按空间小时费率与自然日拆段计算金额（单位：分）。
++
++口径（见 docs/BUSINESS_RULES.md 第 2 节）：
++- 跨运营时区零点的预约先按自然日拆段；
++- 每段独立计算：分钟数 × 小时费率 ÷ 60，四舍五入到分（half-up，0.5 分进位）；
++- 各段金额相加即为预约的 amount_cents；
++- 全程用整数运算，避免浮点误差与银行家舍入。
++"""
+ from __future__ import annotations
+ 
+ from datetime import datetime
++
++from app.timeutil import split_local_days
+ 
+ 
+ def duration_minutes(start_utc: datetime, end_utc: datetime) -> int:
+     return int((end_utc - start_utc).total_seconds() // 60)
+ 
+ 
++def segment_amount_cents(minutes: int, hourly_rate_cents: int) -> int:
++    """单段金额（分）：minutes * rate / 60，四舍五入（half-up）。
++
++    整数实现：floor((minutes * rate + 30) / 60)。对正整数即「0.5 进位」。
++    """
++    if minutes < 0 or hourly_rate_cents < 0:
++        raise ValueError("分钟数与费率不能为负")
++    return (minutes * hourly_rate_cents + 30) // 60
++
++
+ def booking_amount_cents(start_utc: datetime, end_utc: datetime, hourly_rate_cents: int) -> int:
+-    """按整笔预约的时长计费，金额四舍五入到分。"""
+-    minutes = duration_minutes(start_utc, end_utc)
+-    return int(round(minutes * hourly_rate_cents / 60))
++    """整笔预约金额（分）= 各自然日段金额之和。"""
++    return sum(
++        segment_amount_cents(minutes, hourly_rate_cents)
++        for _, minutes in split_local_days(start_utc, end_utc)
++    )
+diff --git a/app/repository.py b/app/repository.py
+--- a/app/repository.py
++++ b/app/repository.py
+@@ -1,4 +1,11 @@
+-"""数据库访问层：预约与空间的 SQL 查询。"""
++"""数据库访问层：预约与空间的 SQL 查询。
++
++要点：
++- 列表 / 导出按运营时区自然日筛选：预约 [start, end) 与自然日 [day_start, day_end) 有交集，
++  即 start_at < day_end 且 end_at > day_start（半开区间，可直接在 SQL 里比较 UTC 文本）；
++- 列表按 (start_at, id) 升序，筛选先于分页，total 与 items 使用同一组 WHERE 条件；
++- 冲突判定：[start, end) 与已确认（confirmed）预约相交，排除自身；取消的预约不占用时段。
++"""
+ from __future__ import annotations
+ 
+ from datetime import datetime
+@@ -14,7 +21,13 @@
+ """
+ 
+ 
+-def _where(space_id: int | None = None, status: str | None = None) -> tuple[str, list[Any]]:
++def _where(
++    *,
++    space_id: int | None = None,
++    status: str | None = None,
++    day_start_utc: datetime | None = None,
++    day_end_utc: datetime | None = None,
++) -> tuple[str, list[Any]]:
+     clauses: list[str] = []
+     params: list[Any] = []
+     if space_id is not None:
+@@ -23,25 +36,57 @@
+     if status is not None:
+         clauses.append("b.status = ?")
+         params.append(status)
++    if day_start_utc is not None and day_end_utc is not None:
++        clauses.append("b.start_at < ? AND b.end_at > ?")
++        params.extend([format_utc(day_end_utc), format_utc(day_start_utc)])
+     where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+     return where, params
+ 
+ 
+-def count_bookings(conn, *, space_id: int | None = None, status: str | None = None) -> int:
+-    where, params = _where(space_id, status)
++def count_bookings(
++    conn,
++    *,
++    space_id: int | None = None,
++    status: str | None = None,
++    day_start_utc: datetime | None = None,
++    day_end_utc: datetime | None = None,
++) -> int:
++    where, params = _where(
++        space_id=space_id, status=status, day_start_utc=day_start_utc, day_end_utc=day_end_utc
++    )
+     row = conn.execute("SELECT COUNT(*) AS n FROM bookings b" + where, params).fetchone()
+     return int(row["n"])
+ 
+ 
+-def list_bookings(conn, *, space_id: int | None = None, status: str | None = None, limit: int = 10, offset: int = 0):
+-    where, params = _where(space_id, status)
+-    sql = BOOKING_SELECT + where + " ORDER BY b.id ASC LIMIT ? OFFSET ?"
++def list_bookings(
++    conn,
++    *,
++    space_id: int | None = None,
++    status: str | None = None,
++    day_start_utc: datetime | None = None,
++    day_end_utc: datetime | None = None,
++    limit: int = 10,
++    offset: int = 0,
++):
++    where, params = _where(
++        space_id=space_id, status=status, day_start_utc=day_start_utc, day_end_utc=day_end_utc
++    )
++    sql = BOOKING_SELECT + where + " ORDER BY b.start_at ASC, b.id ASC LIMIT ? OFFSET ?"
+     return conn.execute(sql, params + [limit, offset]).fetchall()
+ 
+ 
+-def iter_bookings(conn, *, space_id: int | None = None, status: str | None = None):
+-    where, params = _where(space_id, status)
+-    sql = BOOKING_SELECT + where + " ORDER BY b.id ASC"
++def iter_bookings(
++    conn,
++    *,
++    space_id: int | None = None,
++    status: str | None = None,
++    day_start_utc: datetime | None = None,
++    day_end_utc: datetime | None = None,
++):
++    where, params = _where(
++        space_id=space_id, status=status, day_start_utc=day_start_utc, day_end_utc=day_end_utc
++    )
++    sql = BOOKING_SELECT + where + " ORDER BY b.start_at ASC, b.id ASC"
+     return conn.execute(sql, params).fetchall()
+ 
+ 
+@@ -49,14 +94,25 @@
+     return conn.execute(BOOKING_SELECT + " WHERE b.id = ?", (booking_id,)).fetchone()
+ 
+ 
+-def find_conflict(conn, *, space_id: int, start_utc: datetime, end_utc: datetime) -> int | None:
+-    """检查同一空间是否有预约与 [start, end] 时段重叠。"""
++def find_conflict(
++    conn,
++    *,
++    space_id: int,
++    start_utc: datetime,
++    end_utc: datetime,
++    exclude_id: int | None = None,
++) -> int | None:
++    """返回与 [start_utc, end_utc) 冲突的已确认预约 id；没有冲突返回 None。"""
+     sql = (
+-        "SELECT id FROM bookings WHERE space_id = ? "
+-        "AND start_at >= ? AND start_at <= ? "
+-        "ORDER BY start_at ASC, id ASC LIMIT 1"
++        "SELECT id FROM bookings WHERE space_id = ? AND status = 'confirmed' "
++        "AND start_at < ? AND end_at > ?"
+     )
+-    row = conn.execute(sql, (space_id, format_utc(start_utc), format_utc(end_utc))).fetchone()
++    params: list[Any] = [space_id, format_utc(end_utc), format_utc(start_utc)]
++    if exclude_id is not None:
++        sql += " AND id != ?"
++        params.append(exclude_id)
++    sql += " ORDER BY start_at ASC, id ASC LIMIT 1"
++    row = conn.execute(sql, params).fetchone()
+     return int(row["id"]) if row else None
+ 
+ 
+@@ -70,7 +126,15 @@
+     return conn.execute("SELECT id, name, hourly_rate_cents FROM spaces ORDER BY id ASC").fetchall()
+ 
+ 
+-def insert_booking(conn, *, space_id: int, customer_name: str, start_at: datetime, end_at: datetime, created_at: datetime) -> int:
++def insert_booking(
++    conn,
++    *,
++    space_id: int,
++    customer_name: str,
++    start_at: datetime,
++    end_at: datetime,
++    created_at: datetime,
++) -> int:
+     cur = conn.execute(
+         "INSERT INTO bookings (space_id, customer_name, start_at, end_at, status, created_at, cancelled_at) "
+         "VALUES (?, ?, ?, ?, 'confirmed', ?, NULL)",
+diff --git a/app/services.py b/app/services.py
+--- a/app/services.py
++++ b/app/services.py
+@@ -1,6 +1,15 @@
+-"""业务服务层：预约的创建、修改、取消、查询，以及月结报表与 CSV 导出。"""
++"""业务服务层：预约的创建、修改、取消、查询，以及月结报表与 CSV 导出。
++
++口径以 docs/BUSINESS_RULES.md 与 docs/API.md 为准：
++- 时区：运营时区 UTC+08:00；日期筛选按「与自然日有交集」；冲突按半开区间；
++- 计费：按自然日拆段，每段 half-up 到分，再求和；
++- 月结：只统计已确认预约落在该运营自然月内的段；写入后缓存必须失效；
++- 导出：筛选与列表一致、不分页、标准 CSV 转义、本地时间按运营时区。
++"""
+ from __future__ import annotations
+ 
++import csv
++import io
+ import math
+ import threading
+ from datetime import datetime, timezone
+@@ -9,26 +18,36 @@
+ from app.config import (
+     BUSINESS_TZ_NAME,
+     DEFAULT_PAGE_SIZE,
++    MAX_CUSTOMER_NAME_LENGTH,
+     MAX_PAGE_SIZE,
+-    MAX_CUSTOMER_NAME_LENGTH,
++    MIN_DURATION_MINUTES,
++    MAX_DURATION_MINUTES,
+     db_path,
+ )
+ from app.db import connect, transaction
+ from app.errors import ApiError
+-from app.pricing import booking_amount_cents, duration_minutes
++from app.pricing import booking_amount_cents, duration_minutes, segment_amount_cents
+ from app.schemas import BookingCreate, BookingUpdate
+ from app.timeutil import (
+     format_local_minute,
+     format_utc,
++    local_day_bounds_utc,
+     local_month_bounds_utc,
+     parse_instant,
+     parse_local_date,
++    split_local_days,
+ )
+ 
+ _STATUSES = {"confirmed", "cancelled"}
+ 
+ _cache_lock = threading.Lock()
+ _report_cache: dict[tuple[str, str], dict] = {}
++
++
++def invalidate_report_cache() -> None:
++    """任何写操作（创建 / 修改 / 取消）后清空月结缓存，保证报表反映最新数据。"""
++    with _cache_lock:
++        _report_cache.clear()
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -76,12 +95,26 @@
+ def _normalize_customer_name(value) -> str:
+     if not isinstance(value, str):
+         raise ApiError(422, "VALIDATION_ERROR", "customer_name 必须是字符串")
+-    return value.strip()
++    name = value.strip()
++    if not name or len(name) > MAX_CUSTOMER_NAME_LENGTH:
++        raise ApiError(
++            422, "VALIDATION_ERROR", f"customer_name 长度须为 1–{MAX_CUSTOMER_NAME_LENGTH} 个字符"
++        )
++    if "\n" in name or "\r" in name:
++        raise ApiError(422, "VALIDATION_ERROR", "customer_name 不能包含换行")
++    return name
+ 
+ 
+ def _validate_range(start_utc: datetime, end_utc: datetime) -> None:
+     if end_utc <= start_utc:
+         raise ApiError(422, "VALIDATION_ERROR", "结束时间必须晚于开始时间")
++    minutes = duration_minutes(start_utc, end_utc)
++    if minutes < MIN_DURATION_MINUTES:
++        raise ApiError(422, "VALIDATION_ERROR", f"预约时长不能少于 {MIN_DURATION_MINUTES} 分钟")
++    if minutes > MAX_DURATION_MINUTES:
++        raise ApiError(
++            422, "VALIDATION_ERROR", f"预约时长不能超过 {MAX_DURATION_MINUTES} 分钟（7 天）"
++        )
+ 
+ 
+ def _parse_page(page: int, page_size: int) -> tuple[int, int]:
+@@ -93,21 +126,23 @@
+ 
+ 
+ def _parse_filters(date, status):
++    """解析列表 / 导出共用的筛选参数，返回 (自然日 UTC 区间起, 止, 状态, 原始日期)。"""
++    day_start = day_end = None
++    date_text = None
+     if date is not None and str(date).strip() != "":
+-        raw_date = str(date).strip()
++        date_text = str(date).strip()
+         try:
+-            parse_local_date(raw_date)
++            day = parse_local_date(date_text)
+         except ValueError as exc:
+-            raise ApiError(422, "VALIDATION_ERROR", f"date 格式应为 YYYY-MM-DD：{raw_date!r}") from exc
+-    else:
+-        raw_date = None
++            raise ApiError(422, "VALIDATION_ERROR", str(exc)) from exc
++        day_start, day_end = local_day_bounds_utc(day)
+     if status is not None and str(status).strip() != "":
+         raw_status = str(status).strip()
+         if raw_status not in _STATUSES:
+             raise ApiError(422, "VALIDATION_ERROR", "status 只能是 confirmed 或 cancelled")
+     else:
+         raw_status = None
+-    return raw_date, raw_status
++    return day_start, day_end, raw_status, date_text
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -139,15 +174,21 @@
+ 
+ def list_bookings(*, date=None, status=None, space_id=None, page: int = 1, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
+     page, page_size = _parse_page(page, page_size)
+-    date_text, status = _parse_filters(date, status)
+-    conn = connect()
+-    try:
+-        total = repo.count_bookings(conn, space_id=space_id, status=status)
++    day_start, day_end, status, _ = _parse_filters(date, status)
++    conn = connect()
++    try:
++        total = repo.count_bookings(
++            conn, space_id=space_id, status=status, day_start_utc=day_start, day_end_utc=day_end
++        )
+         rows = repo.list_bookings(
+-            conn, space_id=space_id, status=status, limit=page_size, offset=(page - 1) * page_size
+-        )
+-        if date_text is not None:
+-            rows = [row for row in rows if row["start_at"][:10] == date_text]
++            conn,
++            space_id=space_id,
++            status=status,
++            day_start_utc=day_start,
++            day_end_utc=day_end,
++            limit=page_size,
++            offset=(page - 1) * page_size,
++        )
+         items = [serialize_booking(row) for row in rows]
+     finally:
+         conn.close()
+@@ -166,6 +207,9 @@
+     _validate_range(start_utc, end_utc)
+     conn = connect()
+     try:
++        space = repo.get_space(conn, int(payload.space_id))
++        if space is None:
++            raise ApiError(404, "SPACE_NOT_FOUND", f"空间 {payload.space_id} 不存在")
+         with transaction(conn):
+             conflict_id = repo.find_conflict(
+                 conn, space_id=int(payload.space_id), start_utc=start_utc, end_utc=end_utc
+@@ -184,6 +228,7 @@
+             image = repo.get_booking(conn, booking_id)
+     finally:
+         conn.close()
++    invalidate_report_cache()
+     return serialize_booking(image)
+ 
+ 
+@@ -194,6 +239,8 @@
+             row = repo.get_booking(conn, booking_id)
+             if row is None:
+                 raise ApiError(404, "BOOKING_NOT_FOUND", f"预约 #{booking_id} 不存在")
++            if row["status"] == "cancelled":
++                raise ApiError(409, "BOOKING_CANCELLED", f"预约 #{booking_id} 已取消，不能修改")
+             name = row["customer_name"]
+             if payload.customer_name is not None:
+                 name = _normalize_customer_name(payload.customer_name)
+@@ -210,7 +257,11 @@
+             if payload.start_at is not None or payload.end_at is not None:
+                 _validate_range(start_utc, end_utc)
+                 conflict_id = repo.find_conflict(
+-                    conn, space_id=int(row["space_id"]), start_utc=start_utc, end_utc=end_utc
++                    conn,
++                    space_id=int(row["space_id"]),
++                    start_utc=start_utc,
++                    end_utc=end_utc,
++                    exclude_id=booking_id,
+                 )
+                 if conflict_id is not None:
+                     raise ApiError(409, "SLOT_CONFLICT", f"该时段与预约 #{conflict_id} 冲突，请更换时间或空间")
+@@ -218,10 +269,12 @@
+             image = repo.get_booking(conn, booking_id)
+     finally:
+         conn.close()
++    invalidate_report_cache()
+     return serialize_booking(image)
+ 
+ 
+ def cancel_booking(booking_id: int) -> dict:
++    changed = False
+     conn = connect()
+     try:
+         with transaction(conn):
+@@ -230,9 +283,12 @@
+                 raise ApiError(404, "BOOKING_NOT_FOUND", f"预约 #{booking_id} 不存在")
+             if row["status"] != "cancelled":
+                 repo.cancel_booking(conn, booking_id, datetime.now(timezone.utc).replace(microsecond=0))
++                changed = True
+             image = repo.get_booking(conn, booking_id)
+     finally:
+         conn.close()
++    if changed:
++        invalidate_report_cache()
+     return serialize_booking(image)
+ 
+ 
+@@ -243,67 +299,82 @@
+ def monthly_report(month: str) -> dict:
+     raw_month = str(month).strip()
+     try:
+-        first_day, next_day, _, _ = local_month_bounds_utc(raw_month)
++        first_day, next_day, month_start_utc, month_end_utc = local_month_bounds_utc(raw_month)
+     except (ValueError, TypeError):
+         raise ApiError(422, "VALIDATION_ERROR", f"month 格式应为 YYYY-MM：{raw_month!r}") from None
++
+     cache_key = (str(db_path()), f"{first_day:%Y-%m}")
+     with _cache_lock:
+         cached = _report_cache.get(cache_key)
+     if cached is not None:
+         return cached
+ 
+-    month_start_text = f"{first_day:%Y-%m}-01T00:00:00Z"
+-    month_end_text = f"{next_day:%Y-%m}-01T00:00:00Z"
+-    conn = connect()
+-    try:
+-        rows = conn.execute(
+-            repo.BOOKING_SELECT
+-            + " WHERE b.status = 'confirmed' AND b.start_at >= ? AND b.start_at < ? ORDER BY b.id ASC",
+-            (month_start_text, month_end_text),
+-        ).fetchall()
++    conn = connect()
++    try:
++        rows = repo.iter_bookings(conn, day_start_utc=month_start_utc, day_end_utc=month_end_utc)
+     finally:
+         conn.close()
+ 
+     by_day: dict[str, dict] = {}
+     by_space: dict[int, dict] = {}
+-    booking_count = 0
++    all_booking_ids: set[int] = set()
+     for row in rows:
++        if row["status"] != "confirmed":
++            continue
+         start = _parse_stored(row["start_at"])
+         end = _parse_stored(row["end_at"])
+         rate = int(row["hourly_rate_cents"])
+-        minutes = duration_minutes(start, end)
+-        amount = booking_amount_cents(start, end, rate)
+-        day_key = row["start_at"][:10]
+         space_id = int(row["space_id"])
+-        booking_count += 1
+-
+-        day_entry = by_day.setdefault(
+-            day_key, {"date": day_key, "booking_count": 0, "minutes": 0, "amount_cents": 0}
+-        )
+-        day_entry["booking_count"] += 1
+-        day_entry["minutes"] += minutes
+-        day_entry["amount_cents"] += amount
+-
+-        space_entry = by_space.setdefault(
+-            space_id,
+-            {
+-                "space_id": space_id,
+-                "space_name": row["space_name"],
+-                "booking_count": 0,
+-                "minutes": 0,
+-                "amount_cents": 0,
+-            },
+-        )
+-        space_entry["booking_count"] += 1
+-        space_entry["minutes"] += minutes
+-        space_entry["amount_cents"] += amount
+-
+-    by_day_list = [by_day[key] for key in sorted(by_day)]
+-    by_space_list = [by_space[key] for key in sorted(by_space)]
++        for seg_day, minutes in split_local_days(start, end):
++            if seg_day < first_day or seg_day >= next_day:
++                continue
++            amount = segment_amount_cents(minutes, rate)
++            day_key = seg_day.isoformat()
++            day_entry = by_day.setdefault(
++                day_key, {"date": day_key, "booking_ids": set(), "minutes": 0, "amount_cents": 0}
++            )
++            day_entry["booking_ids"].add(int(row["id"]))
++            day_entry["minutes"] += minutes
++            day_entry["amount_cents"] += amount
++
++            space_entry = by_space.setdefault(
++                space_id,
++                {
++                    "space_id": space_id,
++                    "space_name": row["space_name"],
++                    "booking_ids": set(),
++                    "minutes": 0,
++                    "amount_cents": 0,
++                },
++            )
++            space_entry["booking_ids"].add(int(row["id"]))
++            space_entry["minutes"] += minutes
++            space_entry["amount_cents"] += amount
++            all_booking_ids.add(int(row["id"]))
++
++    by_day_list = [
++        {
++            "date": entry["date"],
++            "booking_count": len(entry["booking_ids"]),
++            "minutes": entry["minutes"],
++            "amount_cents": entry["amount_cents"],
++        }
++        for _, entry in sorted(by_day.items())
++    ]
++    by_space_list = [
++        {
++            "space_id": entry["space_id"],
++            "space_name": entry["space_name"],
++            "booking_count": len(entry["booking_ids"]),
++            "minutes": entry["minutes"],
++            "amount_cents": entry["amount_cents"],
++        }
++        for _, entry in sorted(by_space.items())
++    ]
+     report = {
+         "month": f"{first_day:%Y-%m}",
+         "timezone": BUSINESS_TZ_NAME,
+-        "booking_count": booking_count,
++        "booking_count": len(all_booking_ids),
+         "total_minutes": sum(entry["minutes"] for entry in by_day_list),
+         "total_amount_cents": sum(entry["amount_cents"] for entry in by_day_list),
+         "by_day": by_day_list,
+@@ -332,33 +403,37 @@
+ 
+ 
+ def export_bookings_csv(*, date=None, status=None, space_id=None) -> str:
+-    date_text, _ = _parse_filters(date, status)
+-    conn = connect()
+-    try:
+-        rows = repo.iter_bookings(conn, space_id=space_id)
+-        if date_text is not None:
+-            rows = [row for row in rows if row["start_at"][:10] == date_text]
++    day_start, day_end, status, _ = _parse_filters(date, status)
++    conn = connect()
++    try:
++        rows = repo.iter_bookings(
++            conn,
++            space_id=space_id,
++            status=status,
++            day_start_utc=day_start,
++            day_end_utc=day_end,
++        )
+         records = [serialize_booking(row) for row in rows]
+     finally:
+         conn.close()
+ 
+-    lines = [",".join(EXPORT_COLUMNS)]
++    buf = io.StringIO()
++    writer = csv.writer(buf, lineterminator="\n")
++    writer.writerow(EXPORT_COLUMNS)
+     for rec in records:
+-        start_local = rec["start_at"][:16].replace("T", " ")
+-        end_local = rec["end_at"][:16].replace("T", " ")
+-        lines.append(
+-            ",".join(
+-                [
+-                    str(rec["id"]),
+-                    str(rec["space_id"]),
+-                    rec["space_name"],
+-                    rec["customer_name"],
+-                    start_local,
+-                    end_local,
+-                    str(rec["duration_minutes"]),
+-                    str(rec["amount_cents"]),
+-                    rec["status"],
+-                ]
+-            )
+-        )
+-    return "\n".join(lines) + "\n"
++        start = _parse_stored(rec["start_at"])
++        end = _parse_stored(rec["end_at"])
++        writer.writerow(
++            [
++                rec["id"],
++                rec["space_id"],
++                rec["space_name"],
++                rec["customer_name"],
++                format_local_minute(start),
++                format_local_minute(end),
++                rec["duration_minutes"],
++                rec["amount_cents"],
++                rec["status"],
++            ]
++        )
++    return buf.getvalue()
+diff --git a/app/timeutil.py b/app/timeutil.py
+--- a/app/timeutil.py
++++ b/app/timeutil.py
+@@ -1,7 +1,7 @@
+ """日期时间工具。
+ 
+ 数据库统一以 UTC 文本（YYYY-MM-DDTHH:MM:SSZ）保存时间；
+-运营时区为 UTC+08:00（Asia/Shanghai，无夏令时）。
++运营时区为 UTC+08:00（Asia/Shanghai，无夏令时）。所有「自然日 / 自然月」按运营时区计算。
+ """
+ from __future__ import annotations
+ 
+@@ -13,7 +13,13 @@
+ 
+ 
+ def parse_instant(value: str) -> datetime:
+-    """把 ISO-8601 字符串解析为 UTC 时间。"""
++    """把带时区偏移的 ISO-8601 字符串解析为 UTC 时间。
++
++    规则（见 docs/BUSINESS_RULES.md）：
++    - 必须带时区偏移（Z 或 +08:00 等），无时区偏移的字符串无效；
++    - 必须落在整分钟（秒与微秒为 0）；
++    - 统一换算为 UTC。
++    """
+     if not isinstance(value, str) or not value.strip():
+         raise ValueError("时间不能为空")
+     raw = value.strip()
+@@ -23,8 +29,11 @@
+         dt = datetime.fromisoformat(raw)
+     except ValueError as exc:
+         raise ValueError(f"无法解析时间：{value!r}") from exc
+-    # 统一成无时区的 UTC 时间，方便入库与比较
+-    return dt.replace(tzinfo=None).replace(tzinfo=UTC)
++    if dt.tzinfo is None or dt.utcoffset() is None:
++        raise ValueError("时间必须带时区偏移（如 +08:00 或 Z）")
++    if dt.second != 0 or dt.microsecond != 0:
++        raise ValueError("时间必须落在整分钟（秒必须为 0）")
++    return dt.astimezone(UTC)
+ 
+ 
+ def format_utc(dt: datetime) -> str:
+@@ -44,13 +53,19 @@
+ 
+ 
+ def parse_local_date(value: str) -> date:
+-    return date.fromisoformat(value)
++    try:
++        return date.fromisoformat(value)
++    except (TypeError, ValueError) as exc:
++        raise ValueError(f"日期格式应为 YYYY-MM-DD：{value!r}") from exc
+ 
+ 
+ def parse_month(value: str) -> tuple[date, date]:
+     """解析 YYYY-MM，返回 (当月第一天, 下月第一天)。"""
+-    year, month = value.split("-")
+-    first = date(int(year), int(month), 1)
++    try:
++        year_text, month_text = value.split("-")
++        first = date(int(year_text), int(month_text), 1)
++    except (AttributeError, TypeError, ValueError) as exc:
++        raise ValueError(f"月份格式应为 YYYY-MM：{value!r}") from exc
+     nxt = date(first.year + (first.month == 12), (first.month % 12) + 1, 1)
+     return first, nxt
+ 
+@@ -68,3 +83,21 @@
+     start, _ = local_day_bounds_utc(first)
+     _, end = local_day_bounds_utc(nxt - timedelta(days=1))
+     return first, nxt, start, end
++
++
++def split_local_days(start_utc: datetime, end_utc: datetime) -> list[tuple[date, int]]:
++    """把 [start, end) 在运营时区零点处拆成自然日段。
++
++    返回 [(自然日, 分钟数)]，按时间升序；每段非空且为整分钟。
++    """
++    segments: list[tuple[date, int]] = []
++    cursor = start_utc
++    while cursor < end_utc:
++        day = local_date(cursor)
++        _, day_end_utc = local_day_bounds_utc(day)
++        segment_end = min(end_utc, day_end_utc)
++        minutes = int((segment_end - cursor).total_seconds() // 60)
++        if minutes > 0:
++            segments.append((day, minutes))
++        cursor = segment_end
++    return segments
+diff --git a/frontend/api.js b/frontend/api.js
+--- a/frontend/api.js
++++ b/frontend/api.js
+@@ -1,4 +1,4 @@
+-// 统一的接口访问层：所有请求走同源 /api。
++// 统一的接口访问层：所有请求走同源 /api，错误信息优先取服务端 detail.message。
+ export class ApiError extends Error {
+   constructor(message, status, code) {
+     super(message);
+@@ -42,8 +42,18 @@
+   }
+   if (!response.ok) {
+     const detail = data && data.detail;
+-    const message = typeof detail === 'string' && detail ? detail : `请求失败（HTTP ${response.status}）`;
+-    throw new ApiError(message, response.status, '');
++    let message = `请求失败（HTTP ${response.status}）`;
++    let code = '';
++    if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
++      if (typeof detail.message === 'string' && detail.message) message = detail.message;
++      if (typeof detail.code === 'string') code = detail.code;
++    } else if (typeof detail === 'string' && detail) {
++      message = detail;
++    } else if (Array.isArray(detail) && detail.length) {
++      // FastAPI 默认 422 校验错误：拼出可读提示
++      message = '请求参数不合法，请检查时间与必填项';
++    }
++    throw new ApiError(message, response.status, code);
+   }
+   return data;
+ }
+diff --git a/frontend/app.js b/frontend/app.js
+--- a/frontend/app.js
++++ b/frontend/app.js
+@@ -144,6 +144,7 @@
+       }
+       spaceBody.appendChild(tr);
+     }
++    hideMessage($('report-message'));
+   } catch (err) {
+     showMessage($('report-message'), `加载结算失败：${err.message}`, 'error');
+   }
+@@ -154,6 +155,7 @@
+     await api.cancelBooking(bookingId);
+     showMessage($('action-message'), `预约 #${bookingId} 已取消`, 'success');
+     await loadBookings();
++    await loadReport();
+   } catch (err) {
+     showMessage($('action-message'), `取消失败：${err.message}`, 'error');
+   }
+@@ -178,6 +180,7 @@
+     $('create-form').reset();
+     state.page = 1;
+     await loadBookings();
++    await loadReport();
+   } catch (err) {
+     showMessage($('create-message'), `预约失败：${err.message}`, 'error');
+   }
+@@ -199,8 +202,8 @@
+   await loadReport();
+ 
+   $('search-btn').addEventListener('click', () => {
+-    const rawDate = $('date-filter').value;
+-    state.date = rawDate ? new Date(`${rawDate}T00:00:00`).toISOString().slice(0, 10) : '';
++    // 日期筛选值本身就是运营时区自然日（YYYY-MM-DD），直接传给接口，不做浏览器时区换算。
++    state.date = $('date-filter').value;
+     state.status = $('status-filter').value;
+     state.page = 1;
+     loadBookings();
+diff --git a/frontend/format.js b/frontend/format.js
+--- a/frontend/format.js
++++ b/frontend/format.js
+@@ -1,21 +1,32 @@
+ // 日期时间与金额格式化。
+-// 业务约定：运营时区为 UTC+08:00（Asia/Shanghai，无夏令时）。
++// 业务约定：运营时区固定为 UTC+08:00（Asia/Shanghai，无夏令时）；
++// 页面展示、时间输入与日期筛选都按运营时区处理，不依赖浏览器所在时区。
+ export const BUSINESS_OFFSET_MINUTES = 8 * 60;
+ 
+ const pad = (n) => String(n).padStart(2, '0');
+ 
+-// 把接口返回的 ISO 时间转成页面展示用的 "YYYY-MM-DD HH:MM"。
++// 把接口返回的 ISO 时刻转成运营时区的 "YYYY-MM-DD HH:MM"。
+ export function formatLocalMinute(iso) {
+   if (!iso) return '';
+   const date = new Date(iso);
+   if (Number.isNaN(date.getTime())) return '';
+-  return date.toISOString().slice(0, 16).replace('T', ' ');
++  // 显式平移到 UTC+8 后读取 UTC 字段，避免受浏览器本地时区影响。
++  const shifted = new Date(date.getTime() + BUSINESS_OFFSET_MINUTES * 60000);
++  const y = shifted.getUTCFullYear();
++  const mo = pad(shifted.getUTCMonth() + 1);
++  const d = pad(shifted.getUTCDate());
++  const hh = pad(shifted.getUTCHours());
++  const mm = pad(shifted.getUTCMinutes());
++  return `${y}-${mo}-${d} ${hh}:${mm}`;
+ }
+ 
+-// 把 <input type="datetime-local"> / <input type="date"> 的值转成接口需要的 ISO 时间。
++// <input type="datetime-local"> 的值是运营时区的墙上时间：
++// "2026-12-31T22:00" => "2026-12-31T22:00:00+08:00"（带偏移的绝对时刻）。
+ export function localInputToIso(value) {
+   if (!value) return '';
+-  return new Date(value).toISOString();
++  const [datePart, timePart = '00:00'] = String(value).split('T');
++  const [hh = '00', mm = '00'] = timePart.split(':');
++  return `${datePart}T${pad(Number(hh))}:${pad(Number(mm))}:00+08:00`;
+ }
+ 
+ // 当前运营月份（YYYY-MM）。

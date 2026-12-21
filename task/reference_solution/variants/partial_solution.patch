@@ -1,0 +1,128 @@
+diff --git a/app/repository.py b/app/repository.py
+--- a/app/repository.py
++++ b/app/repository.py
+@@ -35,13 +35,13 @@
+ 
+ def list_bookings(conn, *, space_id: int | None = None, status: str | None = None, limit: int = 10, offset: int = 0):
+     where, params = _where(space_id, status)
+-    sql = BOOKING_SELECT + where + " ORDER BY b.id ASC LIMIT ? OFFSET ?"
++    sql = BOOKING_SELECT + where + " ORDER BY b.start_at ASC, b.id ASC LIMIT ? OFFSET ?"
+     return conn.execute(sql, params + [limit, offset]).fetchall()
+ 
+ 
+ def iter_bookings(conn, *, space_id: int | None = None, status: str | None = None):
+     where, params = _where(space_id, status)
+-    sql = BOOKING_SELECT + where + " ORDER BY b.id ASC"
++    sql = BOOKING_SELECT + where + " ORDER BY b.start_at ASC, b.id ASC"
+     return conn.execute(sql, params).fetchall()
+ 
+ 
+diff --git a/frontend/api.js b/frontend/api.js
+--- a/frontend/api.js
++++ b/frontend/api.js
+@@ -1,4 +1,4 @@
+-// 统一的接口访问层：所有请求走同源 /api。
++// 统一的接口访问层：所有请求走同源 /api，错误信息优先取服务端 detail.message。
+ export class ApiError extends Error {
+   constructor(message, status, code) {
+     super(message);
+@@ -42,8 +42,18 @@
+   }
+   if (!response.ok) {
+     const detail = data && data.detail;
+-    const message = typeof detail === 'string' && detail ? detail : `请求失败（HTTP ${response.status}）`;
+-    throw new ApiError(message, response.status, '');
++    let message = `请求失败（HTTP ${response.status}）`;
++    let code = '';
++    if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
++      if (typeof detail.message === 'string' && detail.message) message = detail.message;
++      if (typeof detail.code === 'string') code = detail.code;
++    } else if (typeof detail === 'string' && detail) {
++      message = detail;
++    } else if (Array.isArray(detail) && detail.length) {
++      // FastAPI 默认 422 校验错误：拼出可读提示
++      message = '请求参数不合法，请检查时间与必填项';
++    }
++    throw new ApiError(message, response.status, code);
+   }
+   return data;
+ }
+diff --git a/frontend/app.js b/frontend/app.js
+--- a/frontend/app.js
++++ b/frontend/app.js
+@@ -144,6 +144,7 @@
+       }
+       spaceBody.appendChild(tr);
+     }
++    hideMessage($('report-message'));
+   } catch (err) {
+     showMessage($('report-message'), `加载结算失败：${err.message}`, 'error');
+   }
+@@ -154,6 +155,7 @@
+     await api.cancelBooking(bookingId);
+     showMessage($('action-message'), `预约 #${bookingId} 已取消`, 'success');
+     await loadBookings();
++    await loadReport();
+   } catch (err) {
+     showMessage($('action-message'), `取消失败：${err.message}`, 'error');
+   }
+@@ -178,6 +180,7 @@
+     $('create-form').reset();
+     state.page = 1;
+     await loadBookings();
++    await loadReport();
+   } catch (err) {
+     showMessage($('create-message'), `预约失败：${err.message}`, 'error');
+   }
+@@ -199,8 +202,8 @@
+   await loadReport();
+ 
+   $('search-btn').addEventListener('click', () => {
+-    const rawDate = $('date-filter').value;
+-    state.date = rawDate ? new Date(`${rawDate}T00:00:00`).toISOString().slice(0, 10) : '';
++    // 日期筛选值本身就是运营时区自然日（YYYY-MM-DD），直接传给接口，不做浏览器时区换算。
++    state.date = $('date-filter').value;
+     state.status = $('status-filter').value;
+     state.page = 1;
+     loadBookings();
+diff --git a/frontend/format.js b/frontend/format.js
+--- a/frontend/format.js
++++ b/frontend/format.js
+@@ -1,21 +1,32 @@
+ // 日期时间与金额格式化。
+-// 业务约定：运营时区为 UTC+08:00（Asia/Shanghai，无夏令时）。
++// 业务约定：运营时区固定为 UTC+08:00（Asia/Shanghai，无夏令时）；
++// 页面展示、时间输入与日期筛选都按运营时区处理，不依赖浏览器所在时区。
+ export const BUSINESS_OFFSET_MINUTES = 8 * 60;
+ 
+ const pad = (n) => String(n).padStart(2, '0');
+ 
+-// 把接口返回的 ISO 时间转成页面展示用的 "YYYY-MM-DD HH:MM"。
++// 把接口返回的 ISO 时刻转成运营时区的 "YYYY-MM-DD HH:MM"。
+ export function formatLocalMinute(iso) {
+   if (!iso) return '';
+   const date = new Date(iso);
+   if (Number.isNaN(date.getTime())) return '';
+-  return date.toISOString().slice(0, 16).replace('T', ' ');
++  // 显式平移到 UTC+8 后读取 UTC 字段，避免受浏览器本地时区影响。
++  const shifted = new Date(date.getTime() + BUSINESS_OFFSET_MINUTES * 60000);
++  const y = shifted.getUTCFullYear();
++  const mo = pad(shifted.getUTCMonth() + 1);
++  const d = pad(shifted.getUTCDate());
++  const hh = pad(shifted.getUTCHours());
++  const mm = pad(shifted.getUTCMinutes());
++  return `${y}-${mo}-${d} ${hh}:${mm}`;
+ }
+ 
+-// 把 <input type="datetime-local"> / <input type="date"> 的值转成接口需要的 ISO 时间。
++// <input type="datetime-local"> 的值是运营时区的墙上时间：
++// "2026-12-31T22:00" => "2026-12-31T22:00:00+08:00"（带偏移的绝对时刻）。
+ export function localInputToIso(value) {
+   if (!value) return '';
+-  return new Date(value).toISOString();
++  const [datePart, timePart = '00:00'] = String(value).split('T');
++  const [hh = '00', mm = '00'] = timePart.split(':');
++  return `${datePart}T${pad(Number(hh))}:${pad(Number(mm))}:00+08:00`;
+ }
+ 
+ // 当前运营月份（YYYY-MM）。
